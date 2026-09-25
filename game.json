@@ -1,0 +1,128 @@
+// 1. KABOOM'U BAŞLAT
+kaboom({
+    width: 480, // Oyunun iç çözünürlüğü (düşük tutuyoruz ki retro görünsün)
+    height: 320,
+    scale: 2,   // Tarayıcıda 2 kat büyük görünsün
+    background: [135, 206, 235], // Gökyüzü mavisi bir arka plan rengi
+});
+
+// Şimdilik gerçek sprite'larımız yok, o yüzden geçici karakterler yüklüyoruz.
+// İleride buraya kendi çizdiğin pixel artları yükleyeceğiz.
+loadSprite("gamze_placeholder", "https://kaboomjs.com/sprites/bean.png"); // Kaboom'un maskotu fasulye
+loadSprite("dogancan_placeholder", "https://kaboomjs.com/sprites/ghosty.png"); // Sevimli bir hayalet
+
+// =================================================================
+// OYUN SAHNESİ (LEVEL 1: Başlangıç)
+// =================================================================
+
+scene("level1", () => {
+    // Bir diyalog değişkeni, şu an konuşuyor muyuz?
+    let isTalking = false;
+
+    // --- KARAKTERLERİ EKLE ---
+
+    // OYUNCU (GAMZE)
+    const player = add([
+        sprite("gamze_placeholder"),
+        pos(80, 80), // Başlangıç pozisyonu
+        area(),      // Çarpışma alanı (hitbox)
+        body(),      // Fizik kuralları (duvarlardan geçememe vs.)
+        scale(1.5),
+        "gamze_tag"  // Etiket (onu tanımak için)
+    ]);
+
+    // NPC (SEN - DOĞANCAN)
+    const npc = add([
+        sprite("dogancan_placeholder"),
+        pos(300, 150),
+        area(),
+        scale(1.5),
+        solid(), // Oyuncu içinden geçemesin, çarpsın
+        "dogancan_tag" // Etiket
+    ]);
+    
+    // NPC'nin üzerine isim yazalım
+    add([
+        text("Dogancan", { size: 12 }),
+        pos(300, 130),
+    ]);
+
+
+    // --- KONTROLLER ---
+    // Hız değişkeni
+    const SPEED = 200;
+
+    onKeyDown("left", () => {
+        if (!isTalking) player.move(-SPEED, 0);
+    });
+    onKeyDown("right", () => {
+        if (!isTalking) player.move(SPEED, 0);
+    });
+    onKeyDown("up", () => {
+        if (!isTalking) player.move(0, -SPEED);
+    });
+    onKeyDown("down", () => {
+        if (!isTalking) player.move(0, SPEED);
+    });
+
+
+    // --- DİYALOG SİSTEMİ ---
+
+    // Diyalog kutusunu oluştur (başlangıçta gizli)
+    const dialogBox = add([
+        rect(width() - 40, 80), // Ekran genişliğinde bir kutu
+        pos(20, height() - 100), // Alt tarafa konumlan
+        color(0, 0, 0), // Siyah arka plan
+        outline(2, [255, 255, 255]), // Beyaz çerçeve
+        opacity(0), // Başlangıçta görünmez
+        fixed() // Kamera hareket etse de bu sabit kalsın
+    ]);
+
+    // Diyalog metnini oluştur (başlangıçta gizli ve boş)
+    const dialogText = add([
+        text("", { size: 18, width: width() - 60 }), // Metin ayarları
+        pos(30, height() - 90),
+        color(255, 255, 255),
+        opacity(0), // Başlangıçta görünmez
+        fixed()
+    ]);
+
+    // Diyalog fonksiyonu
+    function showDialog(message) {
+        isTalking = true; // Hareketi kilitle
+        dialogBox.opacity = 0.8; // Kutuyu göster (hafif şeffaf)
+        dialogText.opacity = 1; // Metni göster
+        dialogText.text = message;
+    }
+
+    function hideDialog() {
+        isTalking = false; // Hareketi aç
+        dialogBox.opacity = 0; // Kutuyu gizle
+        dialogText.opacity = 0; // Metni gizle
+    }
+
+
+    // --- ETKİLEŞİMLER ---
+
+    // Gamze, Doğancan'a çarptığında ne olsun?
+    player.onCollide("dogancan_tag", () => {
+        showDialog("Gamze: Aaa askim, seni burada bulacagimi biliyordum! (Devam icin BOSLUK)");
+    });
+
+    // Diyalogu kapatmak için BOŞLUK tuşuna basma kontrolü
+    onKeyPress("space", () => {
+        if (isTalking) {
+            hideDialog();
+        }
+    });
+
+    // Ekrana basit bir bilgi yazısı
+    add([
+        text("Hareket: YON TUSLARI", { size: 12 }),
+        pos(10, 10),
+    ]);
+
+});
+
+// Oyunu bu sahne ile başlat
+go("level1");
