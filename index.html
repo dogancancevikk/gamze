@@ -39,7 +39,7 @@
 
         @media screen and (orientation: portrait) {
             #orientation-warning { display: flex; }
-            #intro-screen, #gameCanvas, #mobile-controls, #game-ui, #dialog-overlay, #level4-dialog-container, #game-ui-level5, #game-ui-level8, #game-ui-level9, #game-ui-level10, #level9-story-popup, #loading-screen, #pause-overlay, #settings-overlay, #toast-container, #level-progress-bar, #pause-hint, #memory-gallery, #level6-screen, #level8-screen, #level8-reward-overlay, #level-screen, #level3-screen, #level5-screen, #level9-screen, #level10-screen, #whats-new-overlay, #final-overlay, #settings-btn, #level5-tap-hint { display: none !important; }
+            #intro-screen, #gameCanvas, #mobile-controls, #game-ui, #dialog-overlay, #level4-dialog-container, #game-ui-level5, #game-ui-level8, #game-ui-level9, #game-ui-level10, #game-ui-level11, #level9-story-popup, #loading-screen, #pause-overlay, #settings-overlay, #toast-container, #level-progress-bar, #pause-hint, #memory-gallery, #level6-screen, #level8-screen, #level8-reward-overlay, #level-screen, #level3-screen, #level5-screen, #level9-screen, #level10-screen, #level11-screen, #whats-new-overlay, #final-overlay, #settings-btn, #level5-tap-hint { display: none !important; }
         }
         /* ----------------------------------------------------------- */
 
@@ -678,6 +678,41 @@
             background: rgba(255,64,129,0.12) !important;
         }
         .chapter-card.chapter-rhythm.unlocked:hover { background: rgba(255,64,129,0.28) !important; }
+
+        .chapter-card.chapter-cats {
+            border-color: #80cbc4 !important;
+            background: rgba(128,203,196,0.12) !important;
+        }
+        .chapter-card.chapter-cats.unlocked:hover { background: rgba(128,203,196,0.28) !important; }
+        #level11-screen { display: none; z-index: 30; }
+        #level11-screen h1 {
+            background: linear-gradient(90deg, #26a69a, #80cbc4, #fff59d);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; font-size: 16px;
+        }
+        #game-ui-level11 {
+            position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left));
+            color: white; font-size: 10px; display: none; z-index: 12;
+            background: rgba(0,0,0,0.5); padding: 10px 14px; border-radius: 10px;
+            border: 1px solid rgba(128,203,196,0.45); backdrop-filter: blur(6px);
+            box-shadow: 0 0 20px rgba(38,166,154,0.25);
+        }
+        .ui-mood-lvl11 { font-size: 8px; color: #80cbc4; margin-top: 4px; }
+        #level11-story-popup {
+            position: fixed; bottom: max(100px, calc(80px + env(safe-area-inset-bottom)));
+            left: 50%; transform: translateX(-50%) translateY(20px);
+            width: min(420px, calc(100vw - 32px)); padding: 16px 18px;
+            background: rgba(12,28,28,0.92); border: 2px solid rgba(128,203,196,0.55);
+            border-radius: 14px; color: #e0f2f1; font-size: 9px; line-height: 1.8;
+            text-align: center; z-index: 14; opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 24px rgba(38,166,154,0.25);
+        }
+        #level11-story-popup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #level11-story-popup .l11-story-label { font-size: 7px; color: #fff59d; letter-spacing: 2px; margin-bottom: 6px; }
+        #mobile-controls.mobile-controls-lvl11 #btn-left { left: max(12px, env(safe-area-inset-left)); }
+        #mobile-controls.mobile-controls-lvl11 #btn-right { left: auto; right: max(12px, env(safe-area-inset-right)); }
+
         #level10-screen { display: none; z-index: 30; }
         #level10-screen h1 {
             background: linear-gradient(90deg, #ff1744, #e91e63, #ff80ab);
@@ -852,14 +887,14 @@
     <div id="whats-new-overlay">
         <div id="whats-new-box">
             <h2>✨ YENİ GÜNCELLEME ✨</h2>
-            <p class="whats-new-sub">Gamze, senin için birkaç sürpriz hazırladım</p>
+            <p class="whats-new-sub">Gamze, yuva için ufak bir sürpriz daha</p>
             <div class="whats-new-item">
-                <span class="whats-new-icon">💓</span>
-                <div><strong>Bölüm 10: Kalp Atışı</strong>Yeni ritim oyunu — kalpler zone'a gelince dokun, aşk metresini doldur.</div>
+                <span class="whats-new-icon">🐱</span>
+                <div><strong>Bölüm 11: Joe & Medusa</strong>Mama saati — düşen mamaları yakala, kediler mutlu olsun.</div>
             </div>
             <div class="whats-new-item">
-                <span class="whats-new-icon">✨</span>
-                <div><strong>Perfect / Good / Miss</strong>Zamanınla vur; kombo yap, kalpleri senkronla.</div>
+                <span class="whats-new-icon">🏠</span>
+                <div><strong>Yuva sıcak kalsın</strong>Boş kaplardan kaç; Joe miyavlayınca sen oradasın.</div>
             </div>
             <button id="whats-new-close">HADİ BAKALIM ♥</button>
         </div>
@@ -889,6 +924,7 @@
     <audio id="sfx-egg-bad" src="sfx-egg-bad.wav"></audio>
     <audio id="music-level9" src="https://opengameart.org/sites/default/files/Rolemusic_-_Kalimba_Fields.mp3" loop></audio>
     <audio id="music-level10" src="duygusal.mp3" loop></audio>
+    <audio id="music-level11" src="https://opengameart.org/sites/default/files/Rolemusic_-_PL_-_04_-_The_White_Kitty.mp3" loop></audio>
 
     <div id="intro-screen">
         <button id="settings-btn" title="Ayarlar">⚙</button>
@@ -896,8 +932,8 @@
         <div class="menu-scroll-wrap">
         <div class="menu-welcome-banner">
             <div class="menu-welcome-name">HOŞ GELDİN GAMZE ♥</div>
-            <div class="menu-welcome-sub">Bugün senin için yeni bir bölüm var:<br>Kalp Atışı — ritimle senkron ol ♥</div>
-            <span class="menu-date-badge">25 AĞUSTOS 2026 — GÜNCELLEME</span>
+            <div class="menu-welcome-sub">Bugün senin için yeni bir bölüm var:<br>Joe & Medusa — mama saati 🐱</div>
+            <span class="menu-date-badge">12 KASIM 2026 — GÜNCELLEME</span>
         </div>
         <div class="menu-header">
             <div class="menu-portrait"><img src="gamze_16bit.png" alt="Gamze"></div>
@@ -925,7 +961,8 @@
             <div class="chapter-card unlocked" data-level="5"><span class="ch-num">BONUS</span>Whack-a-User</div>
             <div class="chapter-card unlocked chapter-chicken" data-level="8"><span class="ch-num">BÖLÜM 8 🐔</span>Yumurta Kaosu</div>
             <div class="chapter-card unlocked" data-level="9"><span class="ch-num">BÖLÜM 9 ✨</span>Yıldızların Arasında</div>
-            <div class="chapter-card unlocked chapter-new chapter-rhythm" data-level="10"><span class="ch-new-badge">YENİ!</span><span class="ch-num">BÖLÜM 10 💓</span>Kalp Atışı</div>
+            <div class="chapter-card unlocked chapter-rhythm" data-level="10"><span class="ch-num">BÖLÜM 10 💓</span>Kalp Atışı</div>
+            <div class="chapter-card unlocked chapter-new chapter-cats" data-level="11"><span class="ch-new-badge">YENİ!</span><span class="ch-num">BÖLÜM 11 🐱</span>Joe & Medusa</div>
             <div class="chapter-card locked" data-level="7"><span class="ch-num">ÖZEL</span>Milyoner Quiz</div>
         </div>
 
@@ -943,6 +980,7 @@
             <button id="test-level8-btn" class="test-btn" style="border-color:#ff9800; color:#ff9800;">BÖLÜM 8 (YUMURTA KAOSU)</button>
             <button id="test-level9-btn" class="test-btn" style="border-color:#ce93d8; color:#ce93d8;">BÖLÜM 9 (YILDIZLAR)</button>
             <button id="test-level10-btn" class="test-btn" style="border-color:#ff4081; color:#ff4081;">BÖLÜM 10 (KALP ATIŞI)</button>
+            <button id="test-level11-btn" class="test-btn" style="border-color:#80cbc4; color:#80cbc4;">BÖLÜM 11 (JOE & MEDUSA)</button>
             <button id="test-midnight-btn" class="test-btn" style="border-color:#ffcc80; color:#ffcc80;">GECE 00:00 SİMÜLASYONU</button>
         </div>
         </div>
@@ -1011,7 +1049,14 @@
         <div class="ui-combo-lvl10" id="combo-indicator-lvl10">KOMBO x0</div>
         <div class="ui-meter-lvl10" id="meter-indicator-lvl10">AŞK: ░░░░░░░░░░ 0%</div>
     </div>
+    <div id="game-ui-level11">
+        <div class="ui-hearts">CAN: <span id="hearts-indicator-lvl11">❤️❤️❤️</span></div>
+        <div class="ui-score-lvl5">MAMA: <span id="score-indicator-lvl11">0</span> / <span id="goal-indicator-lvl11">10</span></div>
+        <div class="ui-timer-lvl5">SÜRE: <span id="timer-indicator-lvl11">70s</span></div>
+        <div class="ui-mood-lvl11" id="mood-indicator-lvl11">KEDİLER: 😺 Aç</div>
+    </div>
     <div id="level9-story-popup"><div class="l9-story-label">✦ ANI ✦</div><div id="level9-story-text"></div></div>
+    <div id="level11-story-popup"><div class="l11-story-label">🐱 YUVA ✦</div><div id="level11-story-text"></div></div>
     <canvas id="gameCanvas"></canvas>
 
     <div id="mobile-controls">
@@ -1060,6 +1105,12 @@
     <div id="level10-screen" class="transition-screen">
         <h1>KALP ATIŞI</h1>
         <p style="color:#ff80ab;">İki kalp, bir ritim... Dokun ve senkron ol 💓</p>
+        <div class="transition-bar"><div class="transition-bar-fill"></div></div>
+    </div>
+
+    <div id="level11-screen" class="transition-screen">
+        <h1>JOE & MEDUSA</h1>
+        <p style="color:#80cbc4;">Mama saati... Yuva sıcak kalsın 🐱</p>
         <div class="transition-bar"><div class="transition-bar-fill"></div></div>
     </div>
 
@@ -1198,7 +1249,7 @@
         // --- KAYIT & İLERLEME SİSTEMİ ---
         const SaveManager = {
             key: 'gamze_save_v2',
-            default: { level1: false, level2: false, level3: false, level4: false, level5: false, level6: false, level7: false, level8: false, level9: false, level10: false, storyComplete: false, achievements: [] },
+            default: { level1: false, level2: false, level3: false, level4: false, level5: false, level6: false, level7: false, level8: false, level9: false, level10: false, level11: false, storyComplete: false, achievements: [] },
             load() {
                 try { return { ...this.default, ...JSON.parse(localStorage.getItem(this.key) || '{}') }; }
                 catch { return { ...this.default }; }
@@ -1232,7 +1283,8 @@
             millionaire: { icon: '💎', title: '500 Milyon', desc: 'Milyoner quiz\'i bitirdin.' },
             sen_ben: { icon: '💝', title: 'Sen & Ben', desc: 'Anı albümünü tamamladın. Sonsuza dek.' },
             kalp_sinyali: { icon: '✨', title: 'Yıldız Avcısı', desc: 'Karanlık gökyüzünde 10 yıldız topladın. Işık geri geldi.' },
-            kalp_atisi: { icon: '💓', title: 'Senkron Kalpler', desc: 'Kalp Atışı\'nda aşk metresini doldurdun.' }
+            kalp_atisi: { icon: '💓', title: 'Senkron Kalpler', desc: 'Kalp Atışı\'nda aşk metresini doldurdun.' },
+            joe_mama: { icon: '🐱', title: 'Mama Saati', desc: 'Joe & Medusa tok ve mutlu. Yuva sıcak.' }
         };
 
         function spawnMenuSparkles() {
@@ -1252,7 +1304,7 @@
         }
 
         const WhatsNewManager = {
-            key: 'gamze_whatsnew_v11',
+            key: 'gamze_whatsnew_v12',
             shouldShow() { return !localStorage.getItem(this.key); },
             markSeen() { localStorage.setItem(this.key, new Date().toISOString()); },
             show() { document.getElementById('whats-new-overlay').classList.add('open'); },
@@ -1288,7 +1340,7 @@
             document.querySelectorAll('.chapter-card').forEach(card => {
                 const lv = parseInt(card.dataset.level);
                 let unlocked = false;
-                if (lv === 1 || lv === 5 || lv === 8 || lv === 9 || lv === 10) unlocked = true;
+                if (lv === 1 || lv === 5 || lv === 8 || lv === 9 || lv === 10 || lv === 11) unlocked = true;
                 else if (lv === 6) unlocked = d.storyComplete || d.level6;
                 else if (lv === 7) unlocked = d.level1;
                 else if (lv === 4) unlocked = d.storyComplete || d.level4;
@@ -1358,7 +1410,7 @@
 
         // --- DURAKLATMA ---
         function togglePause() {
-            if (gameState !== 'GAME' && gameState !== 'LEVEL5_WHACKAMOLE' && gameState !== 'LEVEL8_EGG_CATCH' && gameState !== 'LEVEL9_STARS' && gameState !== 'LEVEL10_RHYTHM') return;
+            if (gameState !== 'GAME' && gameState !== 'LEVEL5_WHACKAMOLE' && gameState !== 'LEVEL8_EGG_CATCH' && gameState !== 'LEVEL9_STARS' && gameState !== 'LEVEL10_RHYTHM' && gameState !== 'LEVEL11_CATS') return;
             isPaused = !isPaused;
             const overlay = document.getElementById('pause-overlay');
             if (isPaused) {
@@ -1389,9 +1441,12 @@
             document.getElementById('level4-dialog-container').style.display = 'none';
             document.getElementById('game-ui-level9').style.display = 'none';
             document.getElementById('game-ui-level10').style.display = 'none';
+            document.getElementById('game-ui-level11').style.display = 'none';
             document.getElementById('level9-story-popup').classList.remove('show');
+            document.getElementById('level11-story-popup').classList.remove('show');
+            if (level11StoryTimer) { clearTimeout(level11StoryTimer); level11StoryTimer = null; }
             if (level9StoryTimer) { clearTimeout(level9StoryTimer); level9StoryTimer = null; }
-            document.getElementById('mobile-controls').classList.remove('mobile-controls-lvl9', 'mobile-controls-lvl10');
+            document.getElementById('mobile-controls').classList.remove('mobile-controls-lvl9', 'mobile-controls-lvl10', 'mobile-controls-lvl11');
             if (btnJump) { btnJump.style.display = 'flex'; btnJump.innerText = 'A'; }
             document.getElementById('memory-gallery').style.display = 'none';
             document.getElementById('gameCanvas').style.display = 'block';
@@ -1428,6 +1483,7 @@
             else if (level === 8) startDialog(level8StartScenarios, startLevel8);
             else if (level === 9) startDialog(level9StartScenarios, startLevel9);
             else if (level === 10) startDialog(level10StartScenarios, startLevel10);
+            else if (level === 11) startDialog(level11StartScenarios, startLevel11);
         }
 
         // --- INIT ---
@@ -1461,7 +1517,7 @@
         bindTap(document.getElementById('pause-resume-btn'), togglePause);
         bindTap(document.getElementById('pause-menu-btn'), returnToMenu);
         bindTap(document.getElementById('pause-hint'), () => {
-            if (isMobile() && (gameState === 'GAME' || gameState === 'LEVEL5_WHACKAMOLE' || gameState === 'LEVEL8_EGG_CATCH' || gameState === 'LEVEL9_STARS' || gameState === 'LEVEL10_RHYTHM')) {
+            if (isMobile() && (gameState === 'GAME' || gameState === 'LEVEL5_WHACKAMOLE' || gameState === 'LEVEL8_EGG_CATCH' || gameState === 'LEVEL9_STARS' || gameState === 'LEVEL10_RHYTHM' || gameState === 'LEVEL11_CATS')) {
                 togglePause();
             }
         });
@@ -1492,7 +1548,7 @@
                     document.getElementById('settings-close').click();
                     return;
                 }
-                if (gameState === 'GAME' || gameState === 'LEVEL5_WHACKAMOLE' || gameState === 'LEVEL8_EGG_CATCH' || gameState === 'LEVEL9_STARS' || gameState === 'LEVEL10_RHYTHM') togglePause();
+                if (gameState === 'GAME' || gameState === 'LEVEL5_WHACKAMOLE' || gameState === 'LEVEL8_EGG_CATCH' || gameState === 'LEVEL9_STARS' || gameState === 'LEVEL10_RHYTHM' || gameState === 'LEVEL11_CATS') togglePause();
                 if (gameState === 'LEVEL6_MEMORY') finishMemoryGallery(true);
             }
         });
@@ -1572,6 +1628,10 @@
             }
             if (gameState === 'LEVEL10_RHYTHM') {
                 level10HitZoneY = canvas.height * 0.72;
+            }
+            if (gameState === 'LEVEL11_CATS') {
+                level11Player.y = canvas.height - level11Player.h - 24;
+                level11Player.x = Math.max(10, Math.min(canvas.width - level11Player.w - 10, level11Player.x));
             }
         }
         window.addEventListener('resize', resize);
@@ -1965,6 +2025,300 @@
             if (e.target.id === 'memory-next-btn') return;
             advanceMemorySlide();
         });
+
+
+        const level11StartScenarios = [
+            { who: 'Sistem', img: '', text: "BÖLÜM 11: JOE & MEDUSA 🐱" },
+            { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: "Aşkım... Joe miyavlıyor, Medusa pencerede. Mama saati gelmiş." },
+            { who: 'Gamze', img: 'gamze_head.png', text: "Yine mi açlar? Tabii ki." },
+            { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: "Düşen mamaları yakala. İpler ve balık iyi. Boş kaplara dikkat — kediler üzülür." },
+            { who: 'Sistem', img: '', text: "GÖREV: ← → hareket | Mama yakala | 10 mama = TOKLAR!" }
+        ];
+
+        const LEVEL11_CAT_MESSAGES = [
+            'Joe: miyav... (teşekkür)',
+            'Medusa pencereden bakıyor — yuva yerinde.',
+            'Küçük bir mama, büyük bir huzur.',
+            'Kediler seni tanır; sen onların insanısın.',
+            'Ev sessiz olsa da patiler duruyor.',
+            'Joe kucağına yatmayı biliyor.',
+            'Medusa güvenli bölgede — sen de öyle kal.',
+            'Mama kabı dolunca ev biraz daha ev oluyor.',
+            'Bu site, bu yuva — hepsi senin için duruyor.',
+            'İyi ki varsın Gamze. Kediler de biliyor.'
+        ];
+
+        let level11Lives = 3;
+        let level11Score = 0;
+        let level11Caught = 0;
+        let level11Goal = 10;
+        let level11Timer = 70;
+        let level11Mood = 0;
+        let level11Player = { x: 0, y: 0, w: 56, h: 56, speed: 9 };
+        let level11Items = [];
+        let level11Bads = [];
+        let level11SpawnTimer = 0;
+        let level11FloatTexts = [];
+        let level11StoryIndex = 0;
+        let level11MusicStarted = false;
+        let level11StoryTimer = null;
+        let level11BgDust = [];
+
+        function showLevel11StoryMessage(text) {
+            const popup = document.getElementById('level11-story-popup');
+            document.getElementById('level11-story-text').innerText = text;
+            popup.classList.add('show');
+            if (level11StoryTimer) clearTimeout(level11StoryTimer);
+            level11StoryTimer = setTimeout(() => popup.classList.remove('show'), 3000);
+        }
+
+        function updateHeartsIndicatorLvl11() {
+            let heartsHtml = '';
+            for (let i = 0; i < level11Lives; i++) heartsHtml += '❤️';
+            document.getElementById('hearts-indicator-lvl11').innerText = heartsHtml || '💔';
+        }
+
+        function updateMoodIndicatorLvl11() {
+            const el = document.getElementById('mood-indicator-lvl11');
+            if (level11Mood < 0.25) el.innerText = 'KEDİLER: 😺 Aç';
+            else if (level11Mood < 0.5) el.innerText = 'KEDİLER: 😸 İyileşiyor';
+            else if (level11Mood < 0.75) el.innerText = 'KEDİLER: 😻 Mutlu';
+            else el.innerText = 'KEDİLER: 🥰 Tok & Huzur';
+        }
+
+        function addLevel11FloatText(x, y, text, color) {
+            level11FloatTexts.push({ x, y, text, color, life: 50 });
+        }
+
+        function spawnLevel11Entity() {
+            const roll = Math.random();
+            if (roll < 0.74) {
+                const types = ['fish', 'fish', 'yarn', 'heart'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                level11Items.push({
+                    x: 40 + Math.random() * (canvas.width - 80),
+                    y: -24,
+                    vy: 1.5 + Math.random() * 1.0,
+                    rot: Math.random() * Math.PI * 2,
+                    type,
+                    w: type === 'yarn' ? 22 : 20
+                });
+            } else {
+                level11Bads.push({
+                    x: 30 + Math.random() * (canvas.width - 60),
+                    y: -28,
+                    vy: 1.2 + Math.random() * 0.7,
+                    w: 26,
+                    h: 22
+                });
+            }
+        }
+
+        function initLevel11Bg() {
+            level11BgDust = [];
+            for (let i = 0; i < 40; i++) {
+                level11BgDust.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    twinkle: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.03 + 0.01
+                });
+            }
+        }
+
+        function startLevel11() {
+            document.getElementById('level11-screen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('level11-screen').style.display = 'none';
+                setupLevel11();
+            }, 2800);
+        }
+
+        function setupLevel11() {
+            resize();
+            gameState = 'LEVEL11_CATS';
+            currentLevel = 11;
+            level11Lives = 3;
+            level11Score = 0;
+            level11Caught = 0;
+            level11Timer = 70;
+            level11Mood = 0;
+            level11SpawnTimer = 0;
+            level11Items = [];
+            level11Bads = [];
+            level11FloatTexts = [];
+            level11StoryIndex = 0;
+            level11MusicStarted = false;
+            cameraX = 0;
+
+            level11Player.x = canvas.width / 2 - level11Player.w / 2;
+            level11Player.y = canvas.height - level11Player.h - 24;
+            initLevel11Bg();
+
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('game-ui-level11').style.display = 'block';
+            document.getElementById('pause-hint').style.display = 'block';
+            updatePauseHint();
+            updateHeartsIndicatorLvl11();
+            document.getElementById('score-indicator-lvl11').innerText = '0';
+            document.getElementById('goal-indicator-lvl11').innerText = level11Goal;
+            document.getElementById('timer-indicator-lvl11').innerText = '70s';
+            updateMoodIndicatorLvl11();
+
+            document.querySelectorAll('audio').forEach(a => { if (a.id !== 'music-level11') a.pause(); });
+            const m11 = document.getElementById('music-level11');
+            m11.currentTime = 0;
+            m11.volume = AudioManager.settings.music * 0.7;
+            m11.play().catch(() => {});
+            level11MusicStarted = true;
+
+            if (isMobile()) {
+                const mobileCtrls = document.getElementById('mobile-controls');
+                mobileCtrls.style.display = 'block';
+                mobileCtrls.classList.add('mobile-controls-lvl11');
+                btnJump.style.display = 'none';
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function getLevel11EndScenarios(won) {
+            if (!won) {
+                return [
+                    { who: 'Sistem', img: '', text: level11Lives <= 0 ? 'MAMA BİTTİ...' : 'SÜRE BİTTİ!' },
+                    { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: `Olsun aşkım, ${level11Caught} mama yakaladın. Joe yine denersin diye bekler.` },
+                    { who: 'Gamze', img: 'gamze_head.png', text: 'Tamam... bir daha. Kediler bekler.' }
+                ];
+            }
+            return [
+                { who: 'Sistem', img: '', text: 'KEDİLER TOK! 🐱✨' },
+                { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: `${level11Caught} mama. Joe karnı tok, Medusa huzurlu. Yuva böyle güzel.` },
+                { who: 'Gamze', img: 'gamze_head.png', text: 'Patiler mutluysa ev mutlu...' },
+                { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: 'Bu site de öyle — senin için açık, senin için sıcak. İyi ki varsın.' },
+                { who: 'Sistem', img: '', text: `GÖREV TAMAM! Mama: ${level11Caught} | Skor: ${level11Score}` }
+            ];
+        }
+
+        function finishLevel11Game(won) {
+            gameState = 'ENDING';
+            SaveManager.unlock(11);
+            if (won) SaveManager.grantAchievement('joe_mama');
+            document.getElementById('game-ui-level11').style.display = 'none';
+            document.getElementById('level11-story-popup').classList.remove('show');
+            document.getElementById('mobile-controls').style.display = 'none';
+            document.getElementById('mobile-controls').classList.remove('mobile-controls-lvl11');
+            if (btnJump) btnJump.style.display = 'flex';
+            document.getElementById('music-level11').pause();
+            if (won) {
+                for (let i = 0; i < 100; i++) {
+                    confetti.push({
+                        x: Math.random() * canvas.width,
+                        y: -Math.random() * canvas.height * 0.5,
+                        vy: Math.random() * 5 + 2,
+                        color: ['#80cbc4', '#26a69a', '#fff59d', '#ffab91'][Math.floor(Math.random() * 4)]
+                    });
+                }
+                sfxMeow.currentTime = 0;
+                sfxMeow.play().catch(() => {});
+            }
+            startDialog(getLevel11EndScenarios(won), () => returnToMenu());
+        }
+
+        function drawLevel11Room() {
+            const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            g.addColorStop(0, '#1a2f2e');
+            g.addColorStop(0.55, '#243d3a');
+            g.addColorStop(1, '#1b2624');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            level11BgDust.forEach(d => {
+                d.twinkle += d.speed;
+                ctx.globalAlpha = 0.25 + Math.sin(d.twinkle) * 0.2;
+                ctx.fillStyle = '#80cbc4';
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // soft window glow
+            const wg = ctx.createRadialGradient(canvas.width * 0.82, canvas.height * 0.22, 10, canvas.width * 0.82, canvas.height * 0.22, 90);
+            wg.addColorStop(0, 'rgba(255,245,157,0.25)');
+            wg.addColorStop(1, 'rgba(255,245,157,0)');
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (imgMedusa.complete && imgMedusa.naturalHeight) {
+                ctx.globalAlpha = 0.9;
+                ctx.drawImage(imgMedusa, canvas.width - 78, 18, 52, 40);
+                ctx.globalAlpha = 1;
+            }
+
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+        }
+
+        function drawLevel11Item(it) {
+            ctx.save();
+            ctx.translate(it.x, it.y);
+            ctx.rotate(it.rot);
+            ctx.font = (it.type === 'yarn' ? '20px' : '22px') + ' serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const emoji = it.type === 'yarn' ? '🧶' : (it.type === 'heart' ? '💗' : '🐟');
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = it.type === 'heart' ? '#f48fb1' : '#80cbc4';
+            ctx.fillText(emoji, 0, 0);
+            ctx.shadowBlur = 0;
+            ctx.restore();
+        }
+
+        function drawLevel11Bad(b) {
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.font = '20px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.globalAlpha = 0.9;
+            ctx.fillText('🥣', 0, 0);
+            ctx.font = '10px serif';
+            ctx.fillText('✗', 8, -8);
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function drawLevel11Entities() {
+            level11Items.forEach(drawLevel11Item);
+            level11Bads.forEach(drawLevel11Bad);
+
+            const px = level11Player.x;
+            const py = level11Player.y;
+            const pw = level11Player.w;
+            const ph = level11Player.h;
+
+            ctx.fillStyle = 'rgba(128,203,196,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(px + pw / 2, py + ph + 2, pw * 0.5, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (imgGamze16.complete && imgGamze16.naturalHeight) {
+                ctx.drawImage(imgGamze16, px, py, pw, ph);
+            } else if (imgHead.complete && imgHead.naturalHeight) {
+                ctx.drawImage(imgHead, px, py, pw, ph);
+            }
+
+            level11FloatTexts.forEach(t => {
+                ctx.globalAlpha = Math.min(1, t.life / 18);
+                ctx.fillStyle = t.color;
+                ctx.font = '9px Press Start 2P';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.text, t.x, t.y);
+                ctx.globalAlpha = 1;
+            });
+        }
+
 
         const LEVEL9_STAR_MESSAGES = [
             'Son günler zor geçti... ama sen hâlâ buradasın.',
@@ -3093,6 +3447,12 @@
             startDialog(level10StartScenarios, startLevel10);
         });
 
+        document.getElementById('test-level11-btn').addEventListener('click', function() {
+            resize();
+            document.getElementById('intro-screen').style.display = 'none';
+            startDialog(level11StartScenarios, startLevel11);
+        });
+
         document.querySelectorAll('.lvl8-choice-btn').forEach(btn => {
             bindTap(btn, () => handleLevel8BurgerChoice(btn.dataset.choice));
         });
@@ -3618,7 +3978,7 @@
         window.addEventListener('blur', clearMobileKeys);
 
         function gameLoop() {
-            if(gameState !== 'GAME' && gameState !== 'ENDING' && gameState !== 'LEVEL3_CUTSCENE' && gameState !== 'LEVEL4_STARS' && gameState !== 'LEVEL5_WHACKAMOLE' && gameState !== 'LEVEL8_EGG_CATCH' && gameState !== 'LEVEL8_REWARD' && gameState !== 'LEVEL9_STARS' && gameState !== 'LEVEL10_RHYTHM') return;
+            if(gameState !== 'GAME' && gameState !== 'ENDING' && gameState !== 'LEVEL3_CUTSCENE' && gameState !== 'LEVEL4_STARS' && gameState !== 'LEVEL5_WHACKAMOLE' && gameState !== 'LEVEL8_EGG_CATCH' && gameState !== 'LEVEL8_REWARD' && gameState !== 'LEVEL9_STARS' && gameState !== 'LEVEL10_RHYTHM' && gameState !== 'LEVEL11_CATS') return;
             if (isPaused) { requestAnimationFrame(gameLoop); return; }
             update(); draw();
             updateLevelProgressBar();
@@ -3884,6 +4244,83 @@
                     t.y -= 1;
                     t.life--;
                     if (t.life <= 0) level9FloatTexts.splice(i, 1);
+                });
+            }
+
+
+            if (gameState === 'LEVEL11_CATS') {
+                if (level11Lives <= 0) { finishLevel11Game(false); return; }
+                if (level11Timer <= 0) { finishLevel11Game(level11Caught >= 6); return; }
+                if (level11Caught >= level11Goal) { finishLevel11Game(true); return; }
+
+                const moveSpd = level11Player.speed * (isMobile() ? 1.15 : 1);
+                if (keys['ArrowLeft'] || keys['KeyA']) level11Player.x -= moveSpd;
+                if (keys['ArrowRight'] || keys['KeyD']) level11Player.x += moveSpd;
+                level11Player.x = Math.max(10, Math.min(canvas.width - level11Player.w - 10, level11Player.x));
+
+                level11SpawnTimer++;
+                if (level11SpawnTimer >= 50) {
+                    level11SpawnTimer = 0;
+                    spawnLevel11Entity();
+                }
+
+                if (level11Timer > 0 && level11MusicStarted) {
+                    level11Timer -= 1 / 60;
+                    document.getElementById('timer-indicator-lvl11').innerText = Math.round(level11Timer) + 's';
+                }
+
+                for (let i = level11Items.length - 1; i >= 0; i--) {
+                    const it = level11Items[i];
+                    it.y += it.vy;
+                    it.rot += 0.05;
+                    const caught = it.y + it.w >= level11Player.y + 8
+                        && it.y <= level11Player.y + level11Player.h
+                        && it.x >= level11Player.x - 8 && it.x <= level11Player.x + level11Player.w + 8;
+                    if (caught) {
+                        const pts = it.type === 'heart' ? 30 : (it.type === 'yarn' ? 20 : 15);
+                        level11Score += pts;
+                        level11Caught++;
+                        level11Mood = Math.min(1, level11Mood + (it.type === 'heart' ? 0.12 : 0.08));
+                        document.getElementById('score-indicator-lvl11').innerText = level11Caught;
+                        updateMoodIndicatorLvl11();
+                        const msg = LEVEL11_CAT_MESSAGES[level11StoryIndex % LEVEL11_CAT_MESSAGES.length];
+                        level11StoryIndex++;
+                        showLevel11StoryMessage(msg);
+                        sfxEggCatch.currentTime = 0;
+                        sfxEggCatch.play().catch(() => {});
+                        if (Math.random() < 0.35) { sfxMeow.currentTime = 0; sfxMeow.play().catch(() => {}); }
+                        createParticles(it.x, it.y, '#80cbc4');
+                        addLevel11FloatText(it.x, it.y - 16, '+' + pts, '#80cbc4');
+                        level11Items.splice(i, 1);
+                    } else if (it.y > canvas.height + 30) {
+                        level11Items.splice(i, 1);
+                    }
+                }
+
+                for (let i = level11Bads.length - 1; i >= 0; i--) {
+                    const b = level11Bads[i];
+                    b.y += b.vy;
+                    const hit = b.y + b.h >= level11Player.y + 10
+                        && b.y <= level11Player.y + level11Player.h
+                        && b.x >= level11Player.x - 12 && b.x <= level11Player.x + level11Player.w + 12;
+                    if (hit) {
+                        level11Lives--;
+                        level11Mood = Math.max(0, level11Mood - 0.08);
+                        updateHeartsIndicatorLvl11();
+                        updateMoodIndicatorLvl11();
+                        sfxEggBad.currentTime = 0;
+                        sfxEggBad.play().catch(() => {});
+                        addLevel11FloatText(b.x, b.y, 'BOŞ KAP', '#ef9a9a');
+                        level11Bads.splice(i, 1);
+                    } else if (b.y > canvas.height + 40) {
+                        level11Bads.splice(i, 1);
+                    }
+                }
+
+                level11FloatTexts.forEach((t, i) => {
+                    t.y -= 1;
+                    t.life--;
+                    if (t.life <= 0) level11FloatTexts.splice(i, 1);
                 });
             }
 
@@ -4320,6 +4757,9 @@
                 drawLevel9Entities();
             } else if (currentLevel === 10) {
                 drawLevel10Scene();
+            } else if (currentLevel === 11) {
+                drawLevel11Room();
+                drawLevel11Entities();
             } else {
                 drawSkyGradient();
                 drawParallaxHills();
