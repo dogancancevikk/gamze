@@ -887,14 +887,14 @@
     <div id="whats-new-overlay">
         <div id="whats-new-box">
             <h2>✨ YENİ GÜNCELLEME ✨</h2>
-            <p class="whats-new-sub">Gamze, yuva için ufak bir sürpriz daha</p>
+            <p class="whats-new-sub">Yeni bölüm hazır</p>
             <div class="whats-new-item">
                 <span class="whats-new-icon">🐱</span>
-                <div><strong>Bölüm 11: Joe & Medusa</strong>Mama saati — düşen mamaları yakala, kediler mutlu olsun.</div>
+                <div><strong>Bölüm 11: Joe & Medusa</strong>Joe ile mama yakala — koş, topla, boş kaptan kaç.</div>
             </div>
             <div class="whats-new-item">
-                <span class="whats-new-icon">🏠</span>
-                <div><strong>Yuva sıcak kalsın</strong>Boş kaplardan kaç; Joe miyavlayınca sen oradasın.</div>
+                <span class="whats-new-icon">🎮</span>
+                <div><strong>Animasyonlu kedi</strong>Joe oynanıyor; Medusa pencereden bakıyor.</div>
             </div>
             <button id="whats-new-close">HADİ BAKALIM ♥</button>
         </div>
@@ -1051,9 +1051,9 @@
     </div>
     <div id="game-ui-level11">
         <div class="ui-hearts">CAN: <span id="hearts-indicator-lvl11">❤️❤️❤️</span></div>
-        <div class="ui-score-lvl5">MAMA: <span id="score-indicator-lvl11">0</span> / <span id="goal-indicator-lvl11">10</span></div>
-        <div class="ui-timer-lvl5">SÜRE: <span id="timer-indicator-lvl11">70s</span></div>
-        <div class="ui-mood-lvl11" id="mood-indicator-lvl11">KEDİLER: 😺 Aç</div>
+        <div class="ui-score-lvl5">MAMA: <span id="score-indicator-lvl11">0</span> / <span id="goal-indicator-lvl11">12</span></div>
+        <div class="ui-timer-lvl5">SÜRE: <span id="timer-indicator-lvl11">75s</span></div>
+        <div class="ui-mood-lvl11" id="mood-indicator-lvl11">JOE: 😺 Aç</div>
     </div>
     <div id="level9-story-popup"><div class="l9-story-label">✦ ANI ✦</div><div id="level9-story-text"></div></div>
     <div id="level11-story-popup"><div class="l11-story-label">🐱 YUVA ✦</div><div id="level11-story-text"></div></div>
@@ -1191,6 +1191,7 @@
     <div style="display:none;">
         <img id="img-gamze-head" src="gamze_head.png">
         <img id="img-medusa" src="medusa.png">
+        <img id="img-joe-player" src="joe_player.jpg">
         <img id="img-joe" src="joe.png"> 
         <img id="img-enemy" src="enemy.png">
         <img id="img-car" src="car.png">
@@ -1304,7 +1305,7 @@
         }
 
         const WhatsNewManager = {
-            key: 'gamze_whatsnew_v12',
+            key: 'gamze_whatsnew_v13',
             shouldShow() { return !localStorage.getItem(this.key); },
             markSeen() { localStorage.setItem(this.key, new Date().toISOString()); },
             show() { document.getElementById('whats-new-overlay').classList.add('open'); },
@@ -2029,32 +2030,31 @@
 
         const level11StartScenarios = [
             { who: 'Sistem', img: '', text: "BÖLÜM 11: JOE & MEDUSA 🐱" },
-            { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: "Aşkım... Joe miyavlıyor, Medusa pencerede. Mama saati gelmiş." },
-            { who: 'Gamze', img: 'gamze_head.png', text: "Yine mi açlar? Tabii ki." },
-            { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: "Düşen mamaları yakala. İpler ve balık iyi. Boş kaplara dikkat — kediler üzülür." },
-            { who: 'Sistem', img: '', text: "GÖREV: ← → hareket | Mama yakala | 10 mama = TOKLAR!" }
+            { who: 'Sistem', img: '', text: "Joe aç. Medusa izliyor. Mama saati!" },
+            { who: 'Gamze', img: 'gamze_head.png', text: "Hadi oğlum, kap gel." },
+            { who: 'Sistem', img: '', text: "← → ile koş | 🐟🧶 yakala | boş kaptan kaç | 12 mama = TOK" }
         ];
 
         const LEVEL11_CAT_MESSAGES = [
-            'Joe: miyav... (teşekkür)',
-            'Medusa pencereden bakıyor — yuva yerinde.',
-            'Küçük bir mama, büyük bir huzur.',
-            'Kediler seni tanır; sen onların insanısın.',
-            'Ev sessiz olsa da patiler duruyor.',
-            'Joe kucağına yatmayı biliyor.',
-            'Medusa güvenli bölgede — sen de öyle kal.',
-            'Mama kabı dolunca ev biraz daha ev oluyor.',
-            'Bu site, bu yuva — hepsi senin için duruyor.',
-            'İyi ki varsın Gamze. Kediler de biliyor.'
+            'Joe: miyav',
+            'Medusa: ...',
+            'Balık kaçmasın',
+            'İp! Joe bayılır',
+            'Mama +1',
+            'Patiler hazır',
+            'Kap doluyor',
+            'Miyav miyav',
+            'Hızlı ol Joe',
+            'Son bir mama'
         ];
 
         let level11Lives = 3;
         let level11Score = 0;
         let level11Caught = 0;
-        let level11Goal = 10;
-        let level11Timer = 70;
+        let level11Goal = 12;
+        let level11Timer = 75;
         let level11Mood = 0;
-        let level11Player = { x: 0, y: 0, w: 56, h: 56, speed: 9 };
+        let level11Player = { x: 0, y: 0, w: 64, h: 52, speed: 10, facing: 1, moving: false };
         let level11Items = [];
         let level11Bads = [];
         let level11SpawnTimer = 0;
@@ -2063,13 +2063,16 @@
         let level11MusicStarted = false;
         let level11StoryTimer = null;
         let level11BgDust = [];
+        let level11AnimT = 0;
+        let level11PawDust = [];
+        let level11Combo = 0;
 
         function showLevel11StoryMessage(text) {
             const popup = document.getElementById('level11-story-popup');
             document.getElementById('level11-story-text').innerText = text;
             popup.classList.add('show');
             if (level11StoryTimer) clearTimeout(level11StoryTimer);
-            level11StoryTimer = setTimeout(() => popup.classList.remove('show'), 3000);
+            level11StoryTimer = setTimeout(() => popup.classList.remove('show'), 2200);
         }
 
         function updateHeartsIndicatorLvl11() {
@@ -2080,10 +2083,10 @@
 
         function updateMoodIndicatorLvl11() {
             const el = document.getElementById('mood-indicator-lvl11');
-            if (level11Mood < 0.25) el.innerText = 'KEDİLER: 😺 Aç';
-            else if (level11Mood < 0.5) el.innerText = 'KEDİLER: 😸 İyileşiyor';
-            else if (level11Mood < 0.75) el.innerText = 'KEDİLER: 😻 Mutlu';
-            else el.innerText = 'KEDİLER: 🥰 Tok & Huzur';
+            if (level11Mood < 0.25) el.innerText = 'JOE: 😺 Aç';
+            else if (level11Mood < 0.5) el.innerText = 'JOE: 😸 Yiyor';
+            else if (level11Mood < 0.75) el.innerText = 'JOE: 😻 Mutlu';
+            else el.innerText = 'JOE: 🥰 TOK';
         }
 
         function addLevel11FloatText(x, y, text, color) {
@@ -2092,37 +2095,39 @@
 
         function spawnLevel11Entity() {
             const roll = Math.random();
-            if (roll < 0.74) {
-                const types = ['fish', 'fish', 'yarn', 'heart'];
+            if (roll < 0.76) {
+                const types = ['fish', 'fish', 'yarn', 'treat'];
                 const type = types[Math.floor(Math.random() * types.length)];
                 level11Items.push({
                     x: 40 + Math.random() * (canvas.width - 80),
                     y: -24,
-                    vy: 1.5 + Math.random() * 1.0,
+                    vy: 1.6 + Math.random() * 1.15,
                     rot: Math.random() * Math.PI * 2,
                     type,
-                    w: type === 'yarn' ? 22 : 20
+                    w: type === 'yarn' ? 22 : 20,
+                    wobble: Math.random() * Math.PI * 2
                 });
             } else {
                 level11Bads.push({
                     x: 30 + Math.random() * (canvas.width - 60),
                     y: -28,
-                    vy: 1.2 + Math.random() * 0.7,
-                    w: 26,
-                    h: 22
+                    vy: 1.25 + Math.random() * 0.75,
+                    w: 28,
+                    h: 24,
+                    spin: 0
                 });
             }
         }
 
         function initLevel11Bg() {
             level11BgDust = [];
-            for (let i = 0; i < 40; i++) {
+            for (let i = 0; i < 55; i++) {
                 level11BgDust.push({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height,
-                    size: Math.random() * 2 + 0.5,
+                    size: Math.random() * 2.2 + 0.4,
                     twinkle: Math.random() * Math.PI * 2,
-                    speed: Math.random() * 0.03 + 0.01
+                    speed: Math.random() * 0.04 + 0.01
                 });
             }
         }
@@ -2132,7 +2137,7 @@
             setTimeout(() => {
                 document.getElementById('level11-screen').style.display = 'none';
                 setupLevel11();
-            }, 2800);
+            }, 2600);
         }
 
         function setupLevel11() {
@@ -2142,18 +2147,23 @@
             level11Lives = 3;
             level11Score = 0;
             level11Caught = 0;
-            level11Timer = 70;
+            level11Timer = 75;
             level11Mood = 0;
             level11SpawnTimer = 0;
             level11Items = [];
             level11Bads = [];
             level11FloatTexts = [];
+            level11PawDust = [];
             level11StoryIndex = 0;
+            level11Combo = 0;
+            level11AnimT = 0;
             level11MusicStarted = false;
             cameraX = 0;
+            level11Player.facing = 1;
+            level11Player.moving = false;
 
             level11Player.x = canvas.width / 2 - level11Player.w / 2;
-            level11Player.y = canvas.height - level11Player.h - 24;
+            level11Player.y = canvas.height - level11Player.h - 20;
             initLevel11Bg();
 
             document.getElementById('gameCanvas').style.display = 'block';
@@ -2163,7 +2173,7 @@
             updateHeartsIndicatorLvl11();
             document.getElementById('score-indicator-lvl11').innerText = '0';
             document.getElementById('goal-indicator-lvl11').innerText = level11Goal;
-            document.getElementById('timer-indicator-lvl11').innerText = '70s';
+            document.getElementById('timer-indicator-lvl11').innerText = '75s';
             updateMoodIndicatorLvl11();
 
             document.querySelectorAll('audio').forEach(a => { if (a.id !== 'music-level11') a.pause(); });
@@ -2186,17 +2196,16 @@
         function getLevel11EndScenarios(won) {
             if (!won) {
                 return [
-                    { who: 'Sistem', img: '', text: level11Lives <= 0 ? 'MAMA BİTTİ...' : 'SÜRE BİTTİ!' },
-                    { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: `Olsun aşkım, ${level11Caught} mama yakaladın. Joe yine denersin diye bekler.` },
-                    { who: 'Gamze', img: 'gamze_head.png', text: 'Tamam... bir daha. Kediler bekler.' }
+                    { who: 'Sistem', img: '', text: level11Lives <= 0 ? 'JOE YORULDU...' : 'SÜRE BİTTİ' },
+                    { who: 'Sistem', img: '', text: `${level11Caught} mama. Tekrar dene.` },
+                    { who: 'Gamze', img: 'gamze_head.png', text: 'Tamam Joe, bir daha.' }
                 ];
             }
             return [
-                { who: 'Sistem', img: '', text: 'KEDİLER TOK! 🐱✨' },
-                { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: `${level11Caught} mama. Joe karnı tok, Medusa huzurlu. Yuva böyle güzel.` },
-                { who: 'Gamze', img: 'gamze_head.png', text: 'Patiler mutluysa ev mutlu...' },
-                { who: 'Dogi (Tel)', img: 'dogi_16bit.png', text: 'Bu site de öyle — senin için açık, senin için sıcak. İyi ki varsın.' },
-                { who: 'Sistem', img: '', text: `GÖREV TAMAM! Mama: ${level11Caught} | Skor: ${level11Score}` }
+                { who: 'Sistem', img: '', text: 'JOE TOK 🐱' },
+                { who: 'Sistem', img: '', text: `${level11Caught} mama | skor ${level11Score}` },
+                { who: 'Gamze', img: 'gamze_head.png', text: 'Aferin oğlum.' },
+                { who: 'Sistem', img: '', text: 'GÖREV TAMAM' }
             ];
         }
 
@@ -2211,7 +2220,7 @@
             if (btnJump) btnJump.style.display = 'flex';
             document.getElementById('music-level11').pause();
             if (won) {
-                for (let i = 0; i < 100; i++) {
+                for (let i = 0; i < 120; i++) {
                     confetti.push({
                         x: Math.random() * canvas.width,
                         y: -Math.random() * canvas.height * 0.5,
@@ -2227,15 +2236,49 @@
 
         function drawLevel11Room() {
             const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            g.addColorStop(0, '#1a2f2e');
-            g.addColorStop(0.55, '#243d3a');
-            g.addColorStop(1, '#1b2624');
+            g.addColorStop(0, '#152826');
+            g.addColorStop(0.45, '#1f3532');
+            g.addColorStop(1, '#121c1a');
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+            // window
+            ctx.fillStyle = 'rgba(255,245,157,0.12)';
+            ctx.fillRect(canvas.width * 0.72, canvas.height * 0.08, canvas.width * 0.2, canvas.height * 0.28);
+            ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(canvas.width * 0.72, canvas.height * 0.08, canvas.width * 0.2, canvas.height * 0.28);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width * 0.82, canvas.height * 0.08);
+            ctx.lineTo(canvas.width * 0.82, canvas.height * 0.36);
+            ctx.moveTo(canvas.width * 0.72, canvas.height * 0.22);
+            ctx.lineTo(canvas.width * 0.92, canvas.height * 0.22);
+            ctx.stroke();
+
+            const wg = ctx.createRadialGradient(canvas.width * 0.82, canvas.height * 0.2, 8, canvas.width * 0.82, canvas.height * 0.2, 110);
+            wg.addColorStop(0, 'rgba(255,245,157,0.28)');
+            wg.addColorStop(1, 'rgba(255,245,157,0)');
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // rug
+            ctx.fillStyle = 'rgba(128,203,196,0.12)';
+            ctx.beginPath();
+            ctx.ellipse(canvas.width * 0.45, canvas.height - 28, canvas.width * 0.28, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // food bowl deco
+            ctx.fillStyle = '#546e7a';
+            ctx.beginPath();
+            ctx.ellipse(70, canvas.height - 34, 22, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#37474f';
+            ctx.fillRect(52, canvas.height - 42, 36, 10);
+
             level11BgDust.forEach(d => {
                 d.twinkle += d.speed;
-                ctx.globalAlpha = 0.25 + Math.sin(d.twinkle) * 0.2;
+                d.y += Math.sin(d.twinkle) * 0.15;
+                ctx.globalAlpha = 0.2 + Math.sin(d.twinkle) * 0.18;
                 ctx.fillStyle = '#80cbc4';
                 ctx.beginPath();
                 ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
@@ -2243,71 +2286,146 @@
             });
             ctx.globalAlpha = 1;
 
-            // soft window glow
-            const wg = ctx.createRadialGradient(canvas.width * 0.82, canvas.height * 0.22, 10, canvas.width * 0.82, canvas.height * 0.22, 90);
-            wg.addColorStop(0, 'rgba(255,245,157,0.25)');
-            wg.addColorStop(1, 'rgba(255,245,157,0)');
-            ctx.fillStyle = wg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+            // Medusa watching from window sill
             if (imgMedusa.complete && imgMedusa.naturalHeight) {
-                ctx.globalAlpha = 0.9;
-                ctx.drawImage(imgMedusa, canvas.width - 78, 18, 52, 40);
-                ctx.globalAlpha = 1;
+                ctx.save();
+                ctx.globalAlpha = 0.95;
+                ctx.drawImage(imgMedusa, canvas.width * 0.74, canvas.height * 0.14, 58, 44);
+                ctx.restore();
             }
 
-            ctx.fillStyle = 'rgba(0,0,0,0.25)';
-            ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.fillRect(0, canvas.height - 16, canvas.width, 16);
         }
 
         function drawLevel11Item(it) {
+            it.wobble = (it.wobble || 0) + 0.08;
             ctx.save();
-            ctx.translate(it.x, it.y);
+            ctx.translate(it.x + Math.sin(it.wobble) * 3, it.y);
             ctx.rotate(it.rot);
             ctx.font = (it.type === 'yarn' ? '20px' : '22px') + ' serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            const emoji = it.type === 'yarn' ? '🧶' : (it.type === 'heart' ? '💗' : '🐟');
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = it.type === 'heart' ? '#f48fb1' : '#80cbc4';
+            const emoji = it.type === 'yarn' ? '🧶' : (it.type === 'treat' ? '🍗' : '🐟');
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = it.type === 'treat' ? '#ffab91' : '#80cbc4';
             ctx.fillText(emoji, 0, 0);
             ctx.shadowBlur = 0;
             ctx.restore();
         }
 
         function drawLevel11Bad(b) {
+            b.spin = (b.spin || 0) + 0.06;
             ctx.save();
             ctx.translate(b.x, b.y);
-            ctx.font = '20px serif';
+            ctx.rotate(Math.sin(b.spin) * 0.2);
+            ctx.font = '22px serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.globalAlpha = 0.9;
+            ctx.globalAlpha = 0.95;
             ctx.fillText('🥣', 0, 0);
-            ctx.font = '10px serif';
-            ctx.fillText('✗', 8, -8);
+            ctx.font = '11px Press Start 2P';
+            ctx.fillStyle = '#ef5350';
+            ctx.fillText('!', 12, -10);
             ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function drawLevel11CatPlayer() {
+            const px = level11Player.x;
+            const py = level11Player.y;
+            const pw = level11Player.w;
+            const ph = level11Player.h;
+            const bob = level11Player.moving ? Math.sin(level11AnimT * 0.45) * 3 : Math.sin(level11AnimT * 0.12) * 1.2;
+            const earFlap = Math.sin(level11AnimT * 0.25) * 2;
+
+            // paw dust
+            level11PawDust.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / 20);
+                ctx.fillStyle = '#80cbc4';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.save();
+            ctx.translate(px + pw / 2, py + ph / 2 + bob);
+            ctx.scale(level11Player.facing, 1);
+
+            // shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, ph / 2 - 2, pw * 0.38, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const joeImg = document.getElementById('img-joe-player');
+            if (joeImg && joeImg.complete && joeImg.naturalHeight) {
+                ctx.drawImage(joeImg, -pw / 2, -ph / 2, pw, ph);
+            } else {
+                // procedural pixel cat
+                ctx.fillStyle = '#ffcc80';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 22, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(-14, -10, 12, 0, Math.PI * 2);
+                ctx.fill();
+                // ears
+                ctx.beginPath();
+                ctx.moveTo(-22, -16 + earFlap);
+                ctx.lineTo(-18, -28 + earFlap);
+                ctx.lineTo(-12, -16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-10, -18);
+                ctx.lineTo(-4, -28);
+                ctx.lineTo(0, -16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#ffe0b2';
+                ctx.beginPath();
+                ctx.arc(-14, -9, 7, 0, Math.PI * 2);
+                ctx.fill();
+                // eye
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath();
+                ctx.arc(-17, -11, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(-16.2, -11.8, 0.8, 0, Math.PI * 2);
+                ctx.fill();
+                // nose
+                ctx.fillStyle = '#ef9a9a';
+                ctx.beginPath();
+                ctx.arc(-22, -7, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+                // legs
+                ctx.fillStyle = '#ffb74d';
+                const leg = level11Player.moving ? Math.sin(level11AnimT * 0.45) * 4 : 0;
+                ctx.fillRect(-8, 12, 5, 10 + leg);
+                ctx.fillRect(2, 12, 5, 10 - leg);
+                ctx.fillRect(-16, 10, 5, 8 - leg * 0.5);
+                ctx.fillRect(8, 10, 5, 8 + leg * 0.5);
+                // tail
+                ctx.strokeStyle = '#ffcc80';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(18, 0);
+                ctx.quadraticCurveTo(28, -10 + Math.sin(level11AnimT * 0.2) * 6, 24, -18);
+                ctx.stroke();
+            }
+
             ctx.restore();
         }
 
         function drawLevel11Entities() {
             level11Items.forEach(drawLevel11Item);
             level11Bads.forEach(drawLevel11Bad);
-
-            const px = level11Player.x;
-            const py = level11Player.y;
-            const pw = level11Player.w;
-            const ph = level11Player.h;
-
-            ctx.fillStyle = 'rgba(128,203,196,0.35)';
-            ctx.beginPath();
-            ctx.ellipse(px + pw / 2, py + ph + 2, pw * 0.5, 10, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (imgGamze16.complete && imgGamze16.naturalHeight) {
-                ctx.drawImage(imgGamze16, px, py, pw, ph);
-            } else if (imgHead.complete && imgHead.naturalHeight) {
-                ctx.drawImage(imgHead, px, py, pw, ph);
-            }
+            drawLevel11CatPlayer();
 
             level11FloatTexts.forEach(t => {
                 ctx.globalAlpha = Math.min(1, t.life / 18);
@@ -4253,13 +4371,29 @@
                 if (level11Timer <= 0) { finishLevel11Game(level11Caught >= 6); return; }
                 if (level11Caught >= level11Goal) { finishLevel11Game(true); return; }
 
-                const moveSpd = level11Player.speed * (isMobile() ? 1.15 : 1);
-                if (keys['ArrowLeft'] || keys['KeyA']) level11Player.x -= moveSpd;
-                if (keys['ArrowRight'] || keys['KeyD']) level11Player.x += moveSpd;
-                level11Player.x = Math.max(10, Math.min(canvas.width - level11Player.w - 10, level11Player.x));
+                level11AnimT++;
+                const moveSpd = level11Player.speed * (isMobile() ? 1.2 : 1);
+                let moving = false;
+                if (keys['ArrowLeft'] || keys['KeyA']) { level11Player.x -= moveSpd; level11Player.facing = -1; moving = true; }
+                if (keys['ArrowRight'] || keys['KeyD']) { level11Player.x += moveSpd; level11Player.facing = 1; moving = true; }
+                level11Player.moving = moving;
+                level11Player.x = Math.max(8, Math.min(canvas.width - level11Player.w - 8, level11Player.x));
+                if (moving && level11AnimT % 4 === 0) {
+                    level11PawDust.push({
+                        x: level11Player.x + level11Player.w / 2 - level11Player.facing * 10,
+                        y: level11Player.y + level11Player.h - 4,
+                        r: 2 + Math.random() * 2,
+                        life: 18
+                    });
+                }
+                for (let i = level11PawDust.length - 1; i >= 0; i--) {
+                    level11PawDust[i].life--;
+                    level11PawDust[i].y -= 0.3;
+                    if (level11PawDust[i].life <= 0) level11PawDust.splice(i, 1);
+                }
 
                 level11SpawnTimer++;
-                if (level11SpawnTimer >= 50) {
+                if (level11SpawnTimer >= 42) {
                     level11SpawnTimer = 0;
                     spawnLevel11Entity();
                 }
@@ -4273,14 +4407,15 @@
                     const it = level11Items[i];
                     it.y += it.vy;
                     it.rot += 0.05;
-                    const caught = it.y + it.w >= level11Player.y + 8
+                    const caught = it.y + it.w >= level11Player.y + 6
                         && it.y <= level11Player.y + level11Player.h
-                        && it.x >= level11Player.x - 8 && it.x <= level11Player.x + level11Player.w + 8;
+                        && it.x >= level11Player.x - 10 && it.x <= level11Player.x + level11Player.w + 10;
                     if (caught) {
-                        const pts = it.type === 'heart' ? 30 : (it.type === 'yarn' ? 20 : 15);
-                        level11Score += pts;
+                        const pts = it.type === 'treat' ? 28 : (it.type === 'yarn' ? 20 : 15);
+                        level11Combo++;
+                        level11Score += pts + Math.min(20, level11Combo * 2);
                         level11Caught++;
-                        level11Mood = Math.min(1, level11Mood + (it.type === 'heart' ? 0.12 : 0.08));
+                        level11Mood = Math.min(1, level11Mood + (it.type === 'treat' ? 0.11 : 0.07));
                         document.getElementById('score-indicator-lvl11').innerText = level11Caught;
                         updateMoodIndicatorLvl11();
                         const msg = LEVEL11_CAT_MESSAGES[level11StoryIndex % LEVEL11_CAT_MESSAGES.length];
@@ -4288,11 +4423,12 @@
                         showLevel11StoryMessage(msg);
                         sfxEggCatch.currentTime = 0;
                         sfxEggCatch.play().catch(() => {});
-                        if (Math.random() < 0.35) { sfxMeow.currentTime = 0; sfxMeow.play().catch(() => {}); }
+                        if (Math.random() < 0.4) { sfxMeow.currentTime = 0; sfxMeow.play().catch(() => {}); }
                         createParticles(it.x, it.y, '#80cbc4');
-                        addLevel11FloatText(it.x, it.y - 16, '+' + pts, '#80cbc4');
+                        addLevel11FloatText(it.x, it.y - 16, '+' + pts + (level11Combo > 2 ? ' x' + level11Combo : ''), '#80cbc4');
                         level11Items.splice(i, 1);
                     } else if (it.y > canvas.height + 30) {
+                        level11Combo = 0;
                         level11Items.splice(i, 1);
                     }
                 }
@@ -4305,7 +4441,8 @@
                         && b.x >= level11Player.x - 12 && b.x <= level11Player.x + level11Player.w + 12;
                     if (hit) {
                         level11Lives--;
-                        level11Mood = Math.max(0, level11Mood - 0.08);
+                        level11Combo = 0;
+                        level11Mood = Math.max(0, level11Mood - 0.1);
                         updateHeartsIndicatorLvl11();
                         updateMoodIndicatorLvl11();
                         sfxEggBad.currentTime = 0;
