@@ -286,6 +286,15 @@
         }
         #audio-warn.show { display: block; }
 
+        /* YouTube ses — görüntü sahnede değil, sadece müzik */
+        #yt-host {
+            position: fixed;
+            width: 1px; height: 1px;
+            left: -9999px; top: 0;
+            opacity: 0; pointer-events: none; overflow: hidden;
+            z-index: 0;
+        }
+
         @media (orientation: portrait) {
             #bars { top: 10%; height: 36%; }
             .car-sil { width: 78vw; bottom: 92px; }
@@ -297,10 +306,12 @@
     <div id="boot">
         <h1>BÖLÜM 12</h1>
         <p>Gece. Audim. Ses 48’den.<br>Oyun yok — sadece yol.<br>Kafamdaki baloncuklar.</p>
-        <button id="start-btn" type="button">YOLA ÇIK</button>
-        <p id="audio-warn">Ses dosyası bulunamadı. Klasöre <code>ozbi-oldum.mp3</code> koyup yenile.</p>
-        <p class="hint">Kulaklık tak · yatay daha iyi · üstüne gelmiyorum</p>
+        <button id="start-btn" type="button" disabled>YÜKLENİYOR...</button>
+        <p id="audio-warn">YouTube sesi açılamadı — bir kez daha dene / tarayıcı engeli.</p>
+        <p class="hint">Ozbi · 0:48 · kulaklık · yatay daha iyi</p>
     </div>
+
+    <div id="yt-host"><div id="yt-player"></div></div>
 
     <div id="stage">
         <div class="sky"></div>
@@ -329,11 +340,6 @@
             </div>
         </div>
     </div>
-
-    <audio id="track" preload="auto" playsinline>
-        <source src="ozbi-oldum.mp3" type="audio/mpeg">
-        <source src="audio/ozbi-oldum.mp3" type="audio/mpeg">
-    </audio>
 
     <script>
         // Gamze — ~Haziran–Temmuz 2026 keskin / sınır cümleleri (arşiv birebir)
@@ -376,8 +382,8 @@
             "buradayım"
         ];
 
-        const START_AT = 48; // Ozbi giriş / bağırma noktası
-        const track = document.getElementById('track');
+        const YT_ID = '9aI5YgtyCHc'; // Ozbi - Öldüm Ben Kaç Kere (Rakılı Live 4.Seri)
+        const START_AT = 48; // giriş / bağırma
         const boot = document.getElementById('boot');
         const stage = document.getElementById('stage');
         const barsEl = document.getElementById('bars');
@@ -387,6 +393,8 @@
         const endCard = document.getElementById('end-card');
         const speedRead = document.getElementById('speed-read');
 
+        let ytPlayer = null;
+        let ytReady = false;
         let barTimers = [];
         let bubbleTimers = [];
         let speedTimer = null;
@@ -402,16 +410,61 @@
             bubbleTimers = [];
         }
 
-        function checkAudio() {
-            return new Promise((resolve) => {
-                const done = () => resolve(isFinite(track.duration) && track.duration > START_AT);
-                if (track.readyState >= 2) return done();
-                track.addEventListener('loadedmetadata', done, { once: true });
-                track.addEventListener('error', () => resolve(false), { once: true });
-                setTimeout(() => resolve(track.readyState >= 2 && isFinite(track.duration)), 2500);
-                try { track.load(); } catch (e) {}
-            });
+        function stopYt() {
+            try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
         }
+
+        function playYtFromStart() {
+            if (!ytPlayer || !ytPlayer.seekTo) throw new Error('yt not ready');
+            ytPlayer.seekTo(START_AT, true);
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.playVideo();
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytPlayer = new YT.Player('yt-player', {
+                width: 1,
+                height: 1,
+                videoId: YT_ID,
+                playerVars: {
+                    start: START_AT,
+                    autoplay: 0,
+                    controls: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    modestbranding: 1,
+                    playsinline: 1,
+                    rel: 0,
+                    iv_load_policy: 3
+                },
+                events: {
+                    onReady() {
+                        ytReady = true;
+                        startBtn.disabled = false;
+                        startBtn.textContent = 'YOLA ÇIK';
+                    },
+                    onError() {
+                        audioWarn.classList.add('show');
+                        startBtn.disabled = false;
+                        startBtn.textContent = 'YOLA ÇIK (SESSİZ)';
+                    }
+                }
+            });
+        };
+
+        // YouTube IFrame API
+        (function loadYtApi() {
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+            setTimeout(() => {
+                if (!ytReady) {
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'YOLA ÇIK';
+                }
+            }, 8000);
+        })();
 
         function showBar(text, holdMs) {
             const line = document.createElement('div');
@@ -483,7 +536,7 @@
             if (!running) return;
             running = false;
             clearTimers();
-            try { track.pause(); } catch (e) {}
+            stopYt();
             endCard.classList.add('open');
             try {
                 const raw = localStorage.getItem('gamze_save_v2');
@@ -495,26 +548,17 @@
             } catch (e) {}
         }
 
-        async function startRide() {
+        function startRide() {
             if (running) return;
-            const ok = await checkAudio();
-            if (!ok) {
-                audioWarn.classList.add('show');
-                // Sessiz fallback: sahne yine aksın (o mp3 koyunca full olur)
-            } else {
-                audioWarn.classList.remove('show');
-            }
-
             running = true;
+            audioWarn.classList.remove('show');
             boot.style.display = 'none';
             stage.classList.add('live');
             endCard.classList.remove('open');
 
             try {
-                track.currentTime = START_AT;
-                await track.play();
+                playYtFromStart();
             } catch (e) {
-                audioWarn.textContent = 'Ses otomatik başlamadı — ekrana bir kez dokun.';
                 audioWarn.classList.add('show');
             }
 
@@ -525,18 +569,14 @@
         document.getElementById('back-btn').addEventListener('click', () => {
             running = false;
             clearTimers();
-            try { track.pause(); } catch (e) {}
+            stopYt();
             location.href = 'index.html';
         });
         document.getElementById('replay-btn').addEventListener('click', () => {
             running = false;
             clearTimers();
-            try { track.pause(); track.currentTime = START_AT; } catch (e) {}
+            stopYt();
             startRide();
-        });
-
-        checkAudio().then((ok) => {
-            if (!ok) audioWarn.classList.add('show');
         });
     </script>
 </body>
