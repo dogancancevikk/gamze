@@ -320,12 +320,17 @@
 
     #yt-dock {
       position: fixed;
-      width: 200px; height: 112px;
-      left: 0; bottom: 0;
-      opacity: 0.01;
-      z-index: 2;
+      width: 220px; height: 124px;
+      left: 8px; bottom: 8px;
+      opacity: 0.001;
+      z-index: 5;
       overflow: hidden;
       pointer-events: none;
+    }
+    #yt-dock iframe {
+      width: 220px;
+      height: 124px;
+      border: 0;
     }
 
     @media (max-width: 640px) {
@@ -348,7 +353,7 @@
     </div>
   </div>
 
-  <div id="yt-dock" aria-hidden="true"><div id="yt-player"></div></div>
+  <div id="yt-dock" aria-hidden="true"></div>
 
   <div id="stage">
     <div class="scene">
@@ -480,8 +485,7 @@
     }
     if (isPhone()) boot.classList.add("is-mobile");
 
-    let ytPlayer = null;
-    let ytReady = false;
+    let ytFrame = null;
     let running = false;
     let timers = [];
     let speedTimer = null;
@@ -502,62 +506,56 @@
       try { gsap.killTweensOf([herCard, himCard, bgPhoto]); } catch (e) {}
     }
 
-    function stopYt() {
-      try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
-    }
-
-    function playYt() {
-      if (!ytPlayer || typeof ytPlayer.seekTo !== "function") return false;
+    function ytCommand(func, args) {
+      if (!ytFrame || !ytFrame.contentWindow) return;
       try {
-        ytPlayer.seekTo(START_AT, true);
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-        return true;
-      } catch (e) {
-        return false;
-      }
+        ytFrame.contentWindow.postMessage(JSON.stringify({
+          event: "command",
+          func: func,
+          args: args || []
+        }), "*");
+      } catch (e) {}
     }
 
-    function createYtPlayer() {
-      if (ytPlayer || !window.YT || !YT.Player) return;
-      ytPlayer = new YT.Player("yt-player", {
-        width: 200,
-        height: 112,
-        videoId: YT_ID,
-        playerVars: {
-          autoplay: 0,
-          start: START_AT,
-          controls: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          rel: 0,
-          iv_load_policy: 3
-        },
-        events: {
-          onReady() {
-            ytReady = true;
-          },
-          onError() {
-            audioWarn.classList.add("show");
-          },
-          onStateChange(e) {
-            if (e.data === 1) audioWarn.classList.remove("show");
-          }
-        }
+    function stopYt() {
+      ytCommand("pauseVideo");
+      const dock = document.getElementById("yt-dock");
+      if (dock) dock.innerHTML = "";
+      ytFrame = null;
+    }
+
+    // Tıklama jesti içinde autoplay=1 — en güvenilir yol
+    function startMusic() {
+      const dock = document.getElementById("yt-dock");
+      dock.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.id = "yt-frame";
+      iframe.title = "music";
+      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      iframe.setAttribute("allowfullscreen", "true");
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.src = "https://www.youtube.com/embed/" + YT_ID +
+        "?autoplay=1&start=" + START_AT +
+        "&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&controls=0";
+      dock.appendChild(iframe);
+      ytFrame = iframe;
+
+      // jest bozulmadan unmute/play komutu
+      const kick = function () {
+        ytCommand("unMute");
+        ytCommand("setVolume", [100]);
+        ytCommand("seekTo", [START_AT, true]);
+        ytCommand("playVideo");
+      };
+      iframe.addEventListener("load", function () {
+        kick();
+        setTimeout(kick, 400);
+        setTimeout(kick, 1200);
       });
+      // load gecikirse de dene
+      setTimeout(kick, 800);
+      audioWarn.classList.remove("show");
     }
-
-    window.onYouTubeIframeAPIReady = createYtPlayer;
-    (function loadYt() {
-      if (window.YT && YT.Player) {
-        createYtPlayer();
-        return;
-      }
-      const s = document.createElement("script");
-      s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
-    })();
 
     function showBeat(beat) {
       if (beatTween) beatTween.kill();
@@ -633,23 +631,15 @@
       audioWarn.classList.remove("show");
       running = true;
 
-      // Önce sahne — müzik ikinci
+      // 1) Müzik — aynı tıklama jestinde
+      try { startMusic(); } catch (e) { audioWarn.classList.add("show"); }
+
+      // 2) Sahne + diyalog
       openStage();
       try {
         runSequence();
       } catch (e) {
         console.error(e);
-      }
-
-      if (!playYt()) {
-        let n = 0;
-        const t = setInterval(() => {
-          n++;
-          if (playYt() || n > 30) {
-            clearInterval(t);
-            if (!ytReady) audioWarn.classList.add("show");
-          }
-        }, 150);
       }
     }
 
