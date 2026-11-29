@@ -92,20 +92,9 @@
       transform: translateY(-1px);
     }
     #start-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    #boot .pc-only {
-      display: none;
-      color: var(--muted);
-      font-size: clamp(14px, 3.4vw, 16px);
-      line-height: 1.7;
-      font-weight: 500;
-      margin-bottom: 22px;
-    }
-    #boot.is-mobile .pc-only { display: block; }
-    #boot.is-mobile #start-btn { display: none; }
-    #boot.is-mobile .desktop-note { display: none; }
     #boot .menu-link {
-      display: none;
-      margin-top: 8px;
+      display: inline-flex;
+      margin-top: 12px;
       color: var(--ink);
       text-decoration: none;
       font-size: 12px;
@@ -118,7 +107,6 @@
       align-items: center;
       justify-content: center;
     }
-    #boot.is-mobile .menu-link { display: inline-flex; }
     #audio-warn {
       display: none; margin-top: 14px; color: #ff8a80; font-size: 13px; line-height: 1.45;
     }
@@ -346,11 +334,31 @@
       border: 0;
     }
 
-    @media (max-width: 640px) {
-      #dialogue { transform: translate(-50%, -54%); width: calc(100% - 24px); }
+    @media (max-width: 900px) {
+      #dialogue {
+        transform: translate(-50%, -52%);
+        width: calc(100% - 20px);
+        gap: 14px;
+      }
       .her-card, .him-card { width: 100%; }
-      .him-card { text-align: left; }
-      .cine { transform: scale(1.12); }
+      .him-card { text-align: left; padding: 4px 0 0; }
+      .her-card { padding: 14px 14px 16px; }
+      .her-text { font-size: clamp(1.15rem, 5.2vw, 1.55rem); }
+      .him-text { font-size: clamp(1.05rem, 4.8vw, 1.4rem); }
+      .cine { transform: scale(1.08); }
+      .dash { width: min(94vw, 360px); padding: 10px 14px; }
+      .hud-btn { min-height: 40px; padding: 0 14px; font-size: 11px; }
+    }
+    @media (max-width: 900px) and (orientation: portrait) {
+      #dialogue { top: 42%; transform: translate(-50%, -50%); }
+      .cine {
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: min(42vh, calc(100vw * 9 / 16));
+        align-self: start;
+        margin-top: calc(52px + var(--safe-t));
+      }
+      .scene { align-items: start; }
+      .dash { bottom: calc(12px + var(--safe-b)); }
     }
   </style>
 </head>
@@ -359,7 +367,6 @@
     <div class="card">
       <div class="eyebrow">Bölüm 12</div>
       <h1>Yol</h1>
-      <p class="pc-only">Yazıları net okumak için<br>bilgisayardan gir.</p>
       <button id="start-btn" type="button">Başla</button>
       <a class="menu-link" href="index.html">Ana menü</a>
       <p id="audio-warn">Ses açılamadı. Bir kez daha dene.</p>
@@ -492,14 +499,6 @@
     const himCard = document.getElementById("him-card");
     const herText = document.getElementById("her-text");
     const himText = document.getElementById("him-text");
-
-    function isPhone() {
-      const ua = navigator.userAgent || "";
-      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      const narrow = Math.min(window.innerWidth, window.innerHeight) < 820;
-      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (coarse && narrow);
-    }
-    if (isPhone()) boot.classList.add("is-mobile");
 
     let ytFrame = null;
     let running = false;
@@ -643,7 +642,7 @@
     }
 
     function startRide() {
-      if (running || boot.classList.contains("is-mobile")) return;
+      if (running) return;
       audioWarn.classList.remove("show");
       running = true;
 
