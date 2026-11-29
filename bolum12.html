@@ -6,29 +6,28 @@
   <title>Bölüm 12 — Yol</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0;500;0;600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <style>
     :root {
-      --bg: #05060b;
-      --pink: #ff2d6a;
-      --pink-soft: rgba(255,45,106,0.45);
-      --amber: #ffc46b;
-      --text: #f4f1ea;
-      --muted: #9aa3b5;
-      --glass: rgba(10,12,20,0.55);
+      --bg: #07080d;
+      --ink: #f3efe6;
+      --muted: #a7adbb;
+      --her: #ff7aa2;
+      --him: #f3efe6;
+      --line: rgba(255,255,255,0.1);
+      --glass: rgba(8,10,16,0.62);
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
       --safe-l: env(safe-area-inset-left, 0px);
       --safe-r: env(safe-area-inset-right, 0px);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
       background: var(--bg);
-      color: var(--text);
-      font-family: "Instrument Sans", system-ui, sans-serif;
+      color: var(--ink);
+      font-family: Manrope, system-ui, sans-serif;
       overflow: hidden;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -36,301 +35,273 @@
       -webkit-user-select: none;
     }
 
-    /* ——— BOOT ——— */
+    /* BOOT */
     #boot {
       position: fixed; inset: 0; z-index: 80;
       display: grid; place-items: center;
       padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));
       background:
-        radial-gradient(ellipse 70% 50% at 50% 20%, rgba(255,45,106,0.18), transparent 60%),
-        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(20,30,60,0.9), #05060b 70%);
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(180,40,80,0.22), transparent 55%),
+        linear-gradient(180deg, #0c0e16, #07080d 70%);
     }
     #boot .card {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       text-align: center;
-      padding: clamp(28px, 5vw, 40px) clamp(18px, 4vw, 28px);
-      border-radius: 28px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
-      border: 1px solid rgba(255,255,255,0.1);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      padding: clamp(32px, 6vw, 48px) clamp(20px, 4vw, 32px);
+      border-radius: 4px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.45);
     }
     #boot .eyebrow {
-      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
-      color: var(--pink); font-weight: 600; margin-bottom: 14px;
+      font-size: 11px;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(255,122,162,0.9);
+      font-weight: 600;
+      margin-bottom: 18px;
     }
     #boot h1 {
-      font-family: Syne, sans-serif;
-      font-weight: 800;
-      font-size: clamp(2rem, 8vw, 3rem);
-      letter-spacing: -0.03em;
-      line-height: 0.95;
-      margin-bottom: 14px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(3.2rem, 12vw, 4.6rem);
+      letter-spacing: 0.02em;
+      line-height: 0.9;
+      margin-bottom: 16px;
     }
     #boot p {
       color: var(--muted);
-      font-size: clamp(14px, 3.5vw, 16px);
-      line-height: 1.65;
-      margin-bottom: 26px;
+      font-size: clamp(14px, 3.4vw, 16px);
+      line-height: 1.7;
+      margin-bottom: 28px;
+      font-weight: 500;
     }
     #start-btn {
-      appearance: none; border: 0; cursor: pointer;
-      width: min(100%, 280px);
-      min-height: 54px;
-      border-radius: 999px;
-      padding: 0 28px;
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.04em;
-      color: #fff;
-      background: linear-gradient(135deg, #ff2d6a, #ff6b35);
-      box-shadow: 0 12px 40px rgba(255,45,106,0.35);
-      transition: transform .2s ease, filter .2s ease, opacity .2s;
+      appearance: none; border: 1px solid rgba(255,255,255,0.28);
+      background: transparent; color: var(--ink);
+      min-height: 54px; min-width: min(100%, 260px);
+      padding: 0 28px; cursor: pointer;
+      font-family: Manrope, sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      transition: background .25s ease, border-color .25s ease, transform .2s ease;
     }
-    #start-btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
-    #start-btn:active:not(:disabled) { transform: scale(0.98); }
-    #start-btn:disabled { opacity: 0.45; cursor: wait; filter: grayscale(0.3); }
-    #boot .hint { margin-top: 16px; font-size: 12px; color: #667085; }
+    #start-btn:hover:not(:disabled) {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.5);
+      transform: translateY(-1px);
+    }
+    #start-btn:disabled { opacity: 0.4; cursor: wait; }
+    #boot .hint { margin-top: 18px; font-size: 12px; color: #6d7485; letter-spacing: 0.06em; }
     #audio-warn {
-      display: none; margin-top: 12px; color: #ff8a80; font-size: 13px; line-height: 1.4;
+      display: none; margin-top: 14px; color: #ff8a80; font-size: 13px; line-height: 1.45;
     }
     #audio-warn.show { display: block; }
 
-    /* ——— STAGE ——— */
+    /* STAGE */
     #stage {
       position: fixed; inset: 0;
       opacity: 0; pointer-events: none;
-      background: #020308;
+      background: #04050a;
     }
     #stage.live { opacity: 1; pointer-events: auto; }
 
-    .scene {
-      position: absolute; inset: 0;
-      overflow: hidden;
-    }
-
+    .scene { position: absolute; inset: 0; overflow: hidden; }
     .bg-photo {
-      position: absolute; inset: -4%;
+      position: absolute; inset: -5%;
       background:
         url("audi-a5-night.jpg") center 58% / cover no-repeat,
-        linear-gradient(180deg, #0a0d18, #05060b);
-      transform: scale(1.08);
-      filter: saturate(1.05) contrast(1.05);
+        #05060b;
+      transform: scale(1.06);
+      filter: saturate(0.95) contrast(1.08) brightness(0.92);
       will-change: transform;
     }
     .bg-photo::after {
       content: "";
       position: absolute; inset: 0;
       background:
-        linear-gradient(180deg, rgba(5,6,11,0.55) 0%, rgba(5,6,11,0.15) 35%, rgba(5,6,11,0.1) 55%, rgba(5,6,11,0.75) 100%),
-        radial-gradient(ellipse 70% 50% at 50% 70%, transparent 30%, rgba(0,0,0,0.55) 100%);
+        linear-gradient(180deg, rgba(4,5,10,0.72) 0%, rgba(4,5,10,0.28) 34%, rgba(4,5,10,0.18) 52%, rgba(4,5,10,0.82) 100%),
+        radial-gradient(ellipse 65% 55% at 50% 70%, transparent 25%, rgba(0,0,0,0.62) 100%);
     }
-
     .speed-lines {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: screen;
-      background: repeating-linear-gradient(
-        180deg,
-        transparent 0 14px,
-        rgba(255,255,255,0.03) 14px 15px
-      );
-      mask-image: linear-gradient(180deg, transparent 20%, #000 55%, #000 100%);
-      animation: rush 0.55s linear infinite;
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.22; mix-blend-mode: soft-light;
+      background: repeating-linear-gradient(180deg, transparent 0 18px, rgba(255,255,255,0.035) 18px 19px);
+      mask-image: linear-gradient(180deg, transparent 25%, #000 60%, #000);
+      animation: rush 0.7s linear infinite;
     }
     @keyframes rush {
       from { background-position: 0 0; }
-      to { background-position: 0 60px; }
+      to { background-position: 0 76px; }
     }
-
-    .taillight-glow {
-      position: absolute;
-      left: 50%; bottom: 18%;
-      width: min(70vw, 520px); height: 120px;
-      transform: translateX(-50%);
-      background: radial-gradient(ellipse at center, rgba(255,40,60,0.35), transparent 70%);
-      filter: blur(18px);
-      animation: pulseRed 2.4s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes pulseRed {
-      0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
-      50% { opacity: 0.9; transform: translateX(-50%) scale(1.06); }
-    }
-
     .grain {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0.08; z-index: 6;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       mix-blend-mode: overlay;
     }
 
-    /* HUD */
     .hud {
-      position: absolute; z-index: 20;
-      top: calc(12px + var(--safe-t));
-      left: calc(12px + var(--safe-l));
-      right: calc(12px + var(--safe-r));
+      position: absolute; z-index: 30;
+      top: calc(14px + var(--safe-t));
+      left: calc(14px + var(--safe-l));
+      right: calc(14px + var(--safe-r));
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .hud-btn, .hud-chip {
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid var(--line);
       background: var(--glass);
-      backdrop-filter: blur(12px);
-      color: #d7dce8;
-      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      color: #d5dae6;
       min-height: 42px;
-      padding: 0 14px;
-      font-size: 13px;
+      padding: 0 16px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     .hud-btn { cursor: pointer; }
     .hud-chip { display: inline-flex; align-items: center; gap: 8px; }
     .hud-chip .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 10px var(--pink);
-      animation: blinkDot 1.2s infinite;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #ff7aa2;
+      box-shadow: 0 0 10px rgba(255,122,162,0.7);
+      animation: blinkDot 1.4s infinite;
     }
-    @keyframes blinkDot { 50% { opacity: 0.35; } }
+    @keyframes blinkDot { 50% { opacity: 0.25; } }
 
-    /* Bars */
-    #bars {
-      position: absolute; z-index: 15;
-      left: 0; right: 0;
-      top: clamp(18%, 22vh, 28%);
-      display: flex; flex-direction: column; align-items: center;
-      gap: 10px;
-      padding: 0 clamp(16px, 4vw, 28px);
+    /* DIALOGUE STAGE */
+    #dialogue {
+      position: absolute; z-index: 20;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -58%);
+      width: min(720px, calc(100% - 32px));
+      display: grid;
+      gap: clamp(18px, 3.5vw, 28px);
       pointer-events: none;
-      min-height: 28vh;
     }
-    .bar-line {
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: clamp(1.35rem, 5.5vw, 2.6rem);
-      letter-spacing: -0.03em;
-      text-align: center;
-      line-height: 1.1;
-      max-width: 16ch;
-      color: #fff;
-      text-shadow:
-        0 0 24px rgba(255,45,106,0.45),
-        0 2px 24px rgba(0,0,0,0.85);
+    .her-card, .him-card {
       opacity: 0;
+      will-change: transform, opacity;
     }
-
-    /* Bubbles */
-    #bubbles {
-      position: absolute; inset: 0; z-index: 16; pointer-events: none; overflow: hidden;
+    .her-card {
+      justify-self: start;
+      width: min(100%, 520px);
+      padding: 18px 20px 20px;
+      background: rgba(18,10,16,0.55);
+      border-left: 2px solid rgba(255,122,162,0.75);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-right: 1px solid rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
     }
-    .bubble {
-      position: absolute;
-      max-width: min(78vw, 300px);
-      padding: 14px 16px 16px;
-      border-radius: 18px 18px 18px 6px;
-      background: linear-gradient(145deg, rgba(22,14,28,0.88), rgba(12,10,18,0.78));
-      border: 1px solid rgba(255,45,106,0.4);
-      box-shadow:
-        0 16px 40px rgba(0,0,0,0.4),
-        0 0 0 1px rgba(255,255,255,0.04) inset,
-        0 0 28px rgba(255,45,106,0.12);
-      backdrop-filter: blur(10px);
-      color: #f7eef3;
-      font-size: clamp(13px, 3.4vw, 15px);
-      line-height: 1.45;
-      opacity: 0;
+    .him-card {
+      justify-self: end;
+      width: min(100%, 560px);
+      text-align: right;
+      padding: 6px 2px 0;
     }
-    .bubble .tag {
-      display: block;
+    .label {
       font-size: 10px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: #ff8fb3;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .her-card .label { color: rgba(255,122,162,0.95); }
+    .him-card .label { color: rgba(243,239,230,0.55); }
+    .her-text {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.25rem, 4.2vw, 1.85rem);
+      line-height: 1.35;
+      color: #ffd6e4;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.55);
+    }
+    .him-text {
+      font-family: Manrope, sans-serif;
+      font-weight: 650;
+      font-size: clamp(1.15rem, 4vw, 1.7rem);
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--him);
+      text-shadow:
+        0 2px 28px rgba(0,0,0,0.75),
+        0 0 40px rgba(255,255,255,0.05);
     }
 
-    /* Dash meter */
     .dash {
-      position: absolute; z-index: 18;
-      left: 50%; bottom: calc(14px + var(--safe-b));
+      position: absolute; z-index: 25;
+      left: 50%; bottom: calc(16px + var(--safe-b));
       transform: translateX(-50%);
-      width: min(92vw, 420px);
+      width: min(92vw, 380px);
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px;
-      border-radius: 18px;
-      background: rgba(8,10,16,0.55);
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--line);
+      background: rgba(7,8,13,0.55);
       backdrop-filter: blur(14px);
     }
     .dash .speed {
-      font-family: Syne, sans-serif;
-      font-weight: 800;
-      font-size: clamp(18px, 4.5vw, 22px);
-      color: var(--amber);
-      letter-spacing: -0.02em;
+      font-size: clamp(16px, 4vw, 18px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffc46b;
     }
-    .dash .meta { font-size: 11px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; }
+    .dash .meta {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
 
-    /* End */
     #end-card {
       position: absolute; inset: 0; z-index: 40;
       display: none; place-items: center;
       padding: 24px;
-      background: rgba(3,4,8,0.72);
-      backdrop-filter: blur(14px);
+      background: rgba(4,5,10,0.78);
+      backdrop-filter: blur(16px);
     }
     #end-card.open { display: grid; }
     #end-card .box {
       width: min(420px, 100%);
       text-align: center;
-      padding: clamp(28px, 5vw, 36px) 22px;
-      border-radius: 28px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      padding: clamp(32px, 5vw, 42px) 24px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
     }
     #end-card h2 {
-      font-family: Syne, sans-serif;
-      font-size: clamp(1.6rem, 5vw, 2rem);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 6vw, 2.6rem);
+      font-weight: 600;
       margin-bottom: 10px;
     }
-    #end-card p { color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
+    #end-card p { color: var(--muted); margin-bottom: 24px; line-height: 1.65; font-weight: 500; }
     #end-card .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     #end-card a, #end-card button {
-      appearance: none; text-decoration: none; border: 0; cursor: pointer;
-      min-height: 48px; padding: 0 20px; border-radius: 999px;
-      font-family: Syne, sans-serif; font-weight: 700; font-size: 14px; color: #fff;
+      appearance: none; text-decoration: none; border: 1px solid rgba(255,255,255,0.22);
+      background: transparent; color: var(--ink); cursor: pointer;
+      min-height: 48px; padding: 0 20px;
+      font-family: Manrope, sans-serif; font-weight: 700; font-size: 12px;
+      letter-spacing: 0.16em; text-transform: uppercase;
     }
-    #end-card a { background: linear-gradient(135deg, #ff2d6a, #ff6b35); }
-    #end-card button { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); }
+    #end-card a:hover, #end-card button:hover { background: rgba(255,255,255,0.07); }
 
-    /* YouTube — görünür ama sahnede kayıp; ses için zorunlu boyut */
     #yt-dock {
       position: fixed;
       width: 240px; height: 135px;
       right: -220px; bottom: -100px;
-      opacity: 0.02;
-      z-index: 1;
-      overflow: hidden;
-      pointer-events: none;
+      opacity: 0.02; z-index: 1;
+      overflow: hidden; pointer-events: none;
     }
     #yt-dock.debug {
       right: 8px; bottom: 8px; opacity: 1; pointer-events: auto;
-      border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
     }
 
     @media (max-width: 640px) {
-      #bars { top: 16%; min-height: 24vh; }
-      .bar-line { max-width: 14ch; }
-      .taillight-glow { bottom: 22%; height: 90px; }
-      .bg-photo { background-position: center 62%; }
-    }
-    @media (orientation: portrait) and (max-width: 480px) {
-      .bg-photo { background-position: 48% 58%; transform: scale(1.2); }
-    }
-    @media (min-width: 900px) {
-      .bg-photo { background-position: center 55%; }
-      #bars { top: 20%; }
+      #dialogue { transform: translate(-50%, -54%); width: calc(100% - 24px); }
+      .her-card, .him-card { width: 100%; }
+      .him-card { text-align: left; }
+      .bg-photo { background-position: center 62%; transform: scale(1.18); }
     }
   </style>
 </head>
@@ -338,9 +309,9 @@
   <div id="boot">
     <div class="card">
       <div class="eyebrow">Bölüm 12</div>
-      <h1>YOL</h1>
-      <p>Gece. Beyaz A5. Ozbi 0:48’den.<br>Oyun yok — sadece izle.<br>Kafamdaki baloncuklar.</p>
-      <button id="start-btn" type="button" disabled>YÜKLENİYOR…</button>
+      <h1>Yol</h1>
+      <p>Gece. Beyaz A5.<br>Onun sözleri. Benim cevabım.<br>Ozbi — 0:48.</p>
+      <button id="start-btn" type="button" disabled>Yükleniyor…</button>
       <p id="audio-warn">Ses açılamadı. Bir kez daha dene; telefon sessizde olmasın.</p>
       <p class="hint">Kulaklık · ses açık · tek dokunuş</p>
     </div>
@@ -351,28 +322,35 @@
   <div id="stage">
     <div class="scene">
       <div class="bg-photo" id="bg-photo"></div>
-      <div class="speed-lines" id="speed-lines"></div>
-      <div class="taillight-glow"></div>
+      <div class="speed-lines"></div>
       <div class="grain"></div>
     </div>
 
     <div class="hud">
-      <button class="hud-btn" id="back-btn" type="button">← Menü</button>
-      <div class="hud-chip"><span class="dot"></span> Canlı · 0:48</div>
+      <button class="hud-btn" id="back-btn" type="button">Menü</button>
+      <div class="hud-chip"><span class="dot"></span> 0:48</div>
     </div>
 
-    <div id="bars"></div>
-    <div id="bubbles"></div>
+    <div id="dialogue">
+      <div class="her-card" id="her-card">
+        <div class="label">O</div>
+        <div class="her-text" id="her-text"></div>
+      </div>
+      <div class="him-card" id="him-card">
+        <div class="label">Ben</div>
+        <div class="him-text" id="him-text"></div>
+      </div>
+    </div>
 
     <div class="dash">
-      <div class="speed" id="speed-read">128 KM</div>
-      <div class="meta">Audim · Gece</div>
+      <div class="speed" id="speed-read">124 KM</div>
+      <div class="meta">A5 · Gece</div>
     </div>
 
     <div id="end-card">
       <div class="box">
-        <h2>Işıklar yanık</h2>
-        <p>Üste gelmiyorum.<br>Ama yol bitmedi.</p>
+        <h2>Yol bitti değil</h2>
+        <p>Sözler kaldı.<br>Cevap da kaldı.</p>
         <div class="actions">
           <a href="index.html">Ana menü</a>
           <button id="replay-btn" type="button">Tekrar</button>
@@ -382,42 +360,72 @@
   </div>
 
   <script>
-    const HER_WORDS = [
-      "Tamamen kaybettin",
-      "Sana güvenim 0 ken",
-      "Neden sildin konuşmalarını",
-      "Bu son şansın doğancan",
-      "Benim için önemli olan öncelik ve ben bunu görmüyorum",
-      "Bunu göstermiyorsan istersen ağzınla kuş tut umrumda değil",
-      "Parçaladın",
-      "Bana değersizliğimi kanıtlıyorsun",
-      "Alma verme hiç eşit değil hep alıyorsun",
-      "Sözünün arkasında duramayan adamın nesine inanayım ki ben?",
-      "Ya siktir git amk",
-      "part time sevgili istemiyorum",
-      "olmuyo doğancan karakterlerimiz uymuyor",
-      "seni seviyorum ama senle olursam kendime olan saygımı kaybederim",
-      "daha ince düşünülmek / mutlu olmak istiyorum",
-      "beni seviyorsun biliyorum"
-    ];
-
-    const MY_BARS = [
-      "gece açık",
-      "beyaz a5",
-      "ses full",
-      "kırk sekiz",
-      "yine o ses",
-      "kafamda dönüyo",
-      "baloncuklar",
-      "keskin cümleler",
-      "ama direksiyon benim",
-      "yol bitmiyo",
-      "ne yalvarı",
-      "ne kaçış",
-      "sadece tempo",
-      "ışıklar yanık",
-      "üste gelmiyorum",
-      "buradayım"
+    // Gamze sözü → Doğancan cevabı (düzgün Türkçe; karakter: kısa, net, kendi tarafı)
+    const BEATS = [
+      {
+        her: "Tamamen kaybettin",
+        him: "Kaybetmedim. Durdum. Aradaki farkı sen de biliyorsun."
+      },
+      {
+        her: "Sana güvenim 0 ken",
+        him: "Güven tek cümleyle sıfırlanmaz. Ben kaçmadım. Hesabı da kaçırmıyorum."
+      },
+      {
+        her: "Neden sildin konuşmalarını",
+        him: "Korktum. Bu zayıflık. Ama niyetim seni ezmek değildi."
+      },
+      {
+        her: "Bu son şansın doğancan",
+        him: "Şans dilenmiyorum. Doğruyu taşıyorum. O yeter."
+      },
+      {
+        her: "Benim için önemli olan öncelik ve ben bunu görmüyorum",
+        him: "Öncelik tiyatro değil. Seçimlerim var. Onları inkâr etmiyorum."
+      },
+      {
+        her: "Bunu göstermiyorsan istersen ağzınla kuş tut umrumda değil",
+        him: "Laf yağdırmıyorum. İşi düzeltmeye çalışıyorum. Sessizlik umursamazlık değil."
+      },
+      {
+        her: "Parçaladın",
+        him: "Parçalanan tek taraf ben değildim. Bunu da görüyorum."
+      },
+      {
+        her: "Bana değersizliğimi kanıtlıyorsun",
+        him: "Senin değerini düşürmedim. Kendi batışımı da üstüne yıkmıyorum."
+      },
+      {
+        her: "Alma verme hiç eşit değil hep alıyorsun",
+        him: "Verdiğimi yok sayma. Saymadığın emek yok olmuyor."
+      },
+      {
+        her: "Sözünün arkasında duramayan adamın nesine inanayım ki ben?",
+        him: "Kusursuz değilim. Ama söz verdiğim yerde durmaya çalışıyorum. Kaçak değilim."
+      },
+      {
+        her: "Ya siktir git amk",
+        him: "Git demek kolay. Kalıp düzeltmek daha ağır. Ben ağır olanı seçiyorum."
+      },
+      {
+        her: "part time sevgili istemiyorum",
+        him: "Ben de yarım bağ istemiyorum. Ya tam dururum ya net çekerim."
+      },
+      {
+        her: "olmuyo doğancan karakterlerimiz uymuyor",
+        him: "Uyumsuzluk bahanesi kolay. Asıl mesele ihtiyaç. Ben onu konuşuyorum."
+      },
+      {
+        her: "seni seviyorum ama senle olursam kendime olan saygımı kaybederim",
+        him: "Saygını koru. Ben de kendime saygıyla duruyorum. Sevgi korkutuyorsa adını koyalım."
+      },
+      {
+        her: "daha ince düşünülmek / mutlu olmak istiyorum",
+        him: "İnce düşünmek istiyorsan önce net ol. Ben netim. Mutluluk tek taraflı sipariş değil."
+      },
+      {
+        her: "beni seviyorsun biliyorum",
+        him: "Sevgiyi biliyorsun. Eksik olan sevgi değildi. Düzen ve güveni birlikte kurmamız gerekiyordu."
+      }
     ];
 
     const YT_ID = "9aI5YgtyCHc";
@@ -425,13 +433,15 @@
 
     const boot = document.getElementById("boot");
     const stage = document.getElementById("stage");
-    const barsEl = document.getElementById("bars");
-    const bubblesEl = document.getElementById("bubbles");
     const startBtn = document.getElementById("start-btn");
     const audioWarn = document.getElementById("audio-warn");
     const endCard = document.getElementById("end-card");
     const speedRead = document.getElementById("speed-read");
     const bgPhoto = document.getElementById("bg-photo");
+    const herCard = document.getElementById("her-card");
+    const himCard = document.getElementById("him-card");
+    const herText = document.getElementById("her-text");
+    const himText = document.getElementById("him-text");
 
     let ytPlayer = null;
     let ytReady = false;
@@ -439,6 +449,7 @@
     let timers = [];
     let speedTimer = null;
     let camTween = null;
+    let beatTween = null;
 
     function later(fn, ms) {
       const id = setTimeout(fn, ms);
@@ -450,15 +461,8 @@
       timers = [];
       if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
       if (camTween) { camTween.kill(); camTween = null; }
-      gsap.killTweensOf([barsEl.children, bubblesEl.children, bgPhoto]);
-    }
-
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      if (beatTween) { beatTween.kill(); beatTween = null; }
+      gsap.killTweensOf([herCard, himCard, bgPhoto, boot, stage]);
     }
 
     function stopYt() {
@@ -466,19 +470,12 @@
     }
 
     function playYt() {
-      if (!ytPlayer || typeof ytPlayer.seekTo !== "function") {
-        throw new Error("yt not ready");
-      }
+      if (!ytPlayer || typeof ytPlayer.seekTo !== "function") throw new Error("yt not ready");
       ytPlayer.seekTo(START_AT, true);
       try { ytPlayer.unMute(); } catch (e) {}
       try { ytPlayer.setVolume(100); } catch (e) {}
       const st = ytPlayer.playVideo();
-      // bazı tarayıcılarda Promise döner
-      if (st && typeof st.then === "function") {
-        return st.catch(() => {
-          throw new Error("play blocked");
-        });
-      }
+      if (st && typeof st.then === "function") return st;
       return Promise.resolve();
     }
 
@@ -492,8 +489,6 @@
           autoplay: 0,
           start: START_AT,
           controls: 1,
-          disablekb: 0,
-          fs: 0,
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
@@ -504,18 +499,15 @@
           onReady() {
             ytReady = true;
             startBtn.disabled = false;
-            startBtn.textContent = "YOLA ÇIK";
-            try { ytPlayer.setPlaybackQuality("small"); } catch (e) {}
+            startBtn.textContent = "Başla";
           },
-          onError(e) {
-            console.warn("YT error", e && e.data);
+          onError() {
             audioWarn.classList.add("show");
             startBtn.disabled = false;
-            startBtn.textContent = "YOLA ÇIK";
+            startBtn.textContent = "Başla";
             document.getElementById("yt-dock").classList.add("debug");
           },
           onStateChange(e) {
-            // PLAYING = 1
             if (e.data === 1) audioWarn.classList.remove("show");
           }
         }
@@ -529,89 +521,50 @@
       setTimeout(() => {
         if (!ytReady) {
           startBtn.disabled = false;
-          startBtn.textContent = "YOLA ÇIK";
+          startBtn.textContent = "Başla";
         }
       }, 7000);
     })();
 
-    function showBar(text) {
-      const el = document.createElement("div");
-      el.className = "bar-line";
-      el.textContent = text;
-      barsEl.appendChild(el);
+    function showBeat(beat) {
+      if (beatTween) beatTween.kill();
+      herText.textContent = beat.her;
+      himText.textContent = beat.him;
 
-      const old = [...barsEl.querySelectorAll(".bar-line")].slice(0, -2);
-      old.forEach((node) => {
-        gsap.to(node, {
-          opacity: 0, y: -18, scale: 0.94, duration: 0.45, ease: "power2.in",
-          onComplete: () => node.remove()
-        });
-      });
-
-      gsap.fromTo(el,
-        { opacity: 0, y: 28, filter: "blur(8px)", scale: 0.96 },
-        { opacity: 1, y: 0, filter: "blur(0px)", scale: 1, duration: 0.7, ease: "power3.out" }
-      );
-      later(() => {
-        gsap.to(el, {
-          opacity: 0.15, y: -10, duration: 0.55, ease: "power2.in",
-          onComplete: () => el.remove()
-        });
-      }, 2700);
-    }
-
-    function spawnBubble(text) {
-      const b = document.createElement("div");
-      b.className = "bubble";
-      b.innerHTML = '<span class="tag">kafamda</span>' + escapeHtml(text);
-      const left = 4 + Math.random() * 52;
-      const top = 22 + Math.random() * 40;
-      b.style.left = left + "vw";
-      b.style.top = top + "vh";
-      bubblesEl.appendChild(b);
-
-      gsap.fromTo(b,
-        { opacity: 0, y: 24, scale: 0.9, rotate: -2 },
-        { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 0.65, ease: "back.out(1.4)" }
-      );
-      gsap.to(b, {
-        y: -36, opacity: 0, duration: 1.1, delay: 3.6, ease: "power2.in",
-        onComplete: () => b.remove()
-      });
+      gsap.set([herCard, himCard], { opacity: 0, y: 18 });
+      beatTween = gsap.timeline()
+        .to(herCard, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" })
+        .to(himCard, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, "+=0.55")
+        .to([herCard, himCard], { opacity: 0, y: -10, duration: 0.45, ease: "power2.in", delay: 3.1 });
     }
 
     function runCamera() {
       camTween = gsap.to(bgPhoto, {
-        scale: 1.16,
-        x: "1.5%",
-        y: "-2%",
-        duration: 70,
+        scale: 1.14,
+        x: "1.2%",
+        y: "-1.5%",
+        duration: 78,
         ease: "none"
       });
     }
 
     function runSequence() {
       clearAll();
-      barsEl.innerHTML = "";
-      bubblesEl.innerHTML = "";
+      gsap.set([herCard, himCard], { opacity: 0 });
       endCard.classList.remove("open");
       runCamera();
 
-      MY_BARS.forEach((line, i) => later(() => showBar(line), 350 + i * 3000));
-      HER_WORDS.forEach((q, i) => later(() => spawnBubble(q), 2400 + i * 3900));
+      const gap = 5200;
+      BEATS.forEach((beat, i) => later(() => showBeat(beat), 600 + i * gap));
 
-      let spd = 118;
+      let spd = 121;
       speedRead.textContent = spd + " KM";
       speedTimer = setInterval(() => {
-        spd = 110 + Math.floor(Math.random() * 28);
+        spd = 112 + Math.floor(Math.random() * 26);
         speedRead.textContent = spd + " KM";
-      }, 1200);
+      }, 1300);
 
-      const total = Math.max(
-        350 + MY_BARS.length * 3000 + 1800,
-        2400 + HER_WORDS.length * 3900 + 1800
-      );
-      later(finish, total);
+      later(finish, 600 + BEATS.length * gap + 900);
     }
 
     function finish() {
@@ -620,7 +573,7 @@
       clearAll();
       stopYt();
       endCard.classList.add("open");
-      gsap.from("#end-card .box", { opacity: 0, y: 24, duration: 0.55, ease: "power3.out" });
+      gsap.from("#end-card .box", { opacity: 0, y: 20, duration: 0.55, ease: "power3.out" });
       try {
         const raw = localStorage.getItem("gamze_save_v2");
         const d = raw ? JSON.parse(raw) : {};
@@ -634,11 +587,8 @@
     async function startRide() {
       if (running) return;
       audioWarn.classList.remove("show");
-
-      // önce ses (user gesture içinde)
       try {
         if (!ytReady) {
-          // kısa bekle
           await new Promise((r) => {
             let n = 0;
             const t = setInterval(() => {
@@ -649,39 +599,30 @@
         }
         await playYt();
       } catch (e) {
-        console.warn(e);
         audioWarn.classList.add("show");
         document.getElementById("yt-dock").classList.add("debug");
-        // yine de sahne açılsın
       }
 
       running = true;
       gsap.to(boot, {
-        opacity: 0, duration: 0.55, ease: "power2.in",
+        opacity: 0, duration: 0.5, ease: "power2.in",
         onComplete: () => { boot.style.display = "none"; }
       });
       stage.classList.add("live");
-      gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "power2.out" });
+      gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 1.05, ease: "power2.out" });
       runSequence();
     }
 
     startBtn.addEventListener("click", startRide);
     document.getElementById("back-btn").addEventListener("click", () => {
-      running = false;
-      clearAll();
-      stopYt();
-      location.href = "index.html";
+      running = false; clearAll(); stopYt(); location.href = "index.html";
     });
     document.getElementById("replay-btn").addEventListener("click", () => {
-      running = false;
-      clearAll();
-      stopYt();
+      running = false; clearAll(); stopYt();
       endCard.classList.remove("open");
       gsap.set(bgPhoto, { clearProps: "all" });
       startRide();
     });
-
-    // çift tık HUD chip → yt debug görünür
     document.querySelector(".hud-chip").addEventListener("dblclick", () => {
       document.getElementById("yt-dock").classList.toggle("debug");
     });
