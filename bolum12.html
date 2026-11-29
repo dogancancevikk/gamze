@@ -139,19 +139,32 @@
       pointer-events: auto;
     }
 
-    .scene { position: absolute; inset: 0; overflow: hidden; }
-    .bg-photo {
-      position: absolute; inset: -5%;
-      background:
-        url("audi-a5-night.jpg") center 58% / cover no-repeat,
-        #05060b;
+    .scene {
+      position: absolute; inset: 0; overflow: hidden;
+      display: grid; place-items: center;
+      background: #04050a;
+    }
+    /* 16:9 sinema karesi — plaka % koordinatı görüntüyle birebir */
+    .cine {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
       transform: scale(1.06);
       filter: saturate(0.95) contrast(1.08) brightness(0.92);
       will-change: transform;
+      background: #05060b;
     }
-    .bg-photo::after {
-      content: "";
+    .cine-img {
       position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .cine-grade {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
       background:
         linear-gradient(180deg, rgba(4,5,10,0.72) 0%, rgba(4,5,10,0.28) 34%, rgba(4,5,10,0.18) 52%, rgba(4,5,10,0.82) 100%),
         radial-gradient(ellipse 65% 55% at 50% 70%, transparent 25%, rgba(0,0,0,0.62) 100%);
@@ -337,7 +350,7 @@
       #dialogue { transform: translate(-50%, -54%); width: calc(100% - 24px); }
       .her-card, .him-card { width: 100%; }
       .him-card { text-align: left; }
-      .bg-photo { background-position: center 62%; transform: scale(1.18); }
+      .cine { transform: scale(1.12); }
     }
   </style>
 </head>
@@ -357,7 +370,10 @@
 
   <div id="stage">
     <div class="scene">
-      <div class="bg-photo" id="bg-photo"></div>
+      <div class="cine" id="bg-photo">
+        <img class="cine-img" src="audi-a5-night.jpg" alt="">
+        <div class="cine-grade"></div>
+      </div>
       <div class="speed-lines"></div>
       <div class="grain"></div>
     </div>
