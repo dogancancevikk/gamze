@@ -349,21 +349,6 @@
     }
     #end-card a:hover, #end-card button:hover { background: rgba(255,255,255,0.07); }
 
-    #yt-dock {
-      position: fixed;
-      width: 220px; height: 124px;
-      left: 8px; bottom: 8px;
-      opacity: 0.001;
-      z-index: 5;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    #yt-dock iframe {
-      width: 220px;
-      height: 124px;
-      border: 0;
-    }
-
     @media (max-width: 900px) {
       #dialogue {
         transform: translate(-50%, -52%);
@@ -404,8 +389,7 @@
     </div>
   </div>
 
-  <div id="yt-dock" aria-hidden="true"></div>
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <audio id="yol-audio" src="yol-music.mp3" preload="auto" playsinline></audio>
 
   <div id="stage">
     <div class="scene">
@@ -517,9 +501,7 @@
       }
     ];
 
-    const YT_ID = "9aI5YgtyCHc";
-    const START_AT = 48;
-
+    // yol-music.mp3 = şarkının 0:48'inden kesilmiş klip → currentTime 0 = doğru giriş
     const boot = document.getElementById("boot");
     const stage = document.getElementById("stage");
     const startBtn = document.getElementById("start-btn");
@@ -532,11 +514,8 @@
     const himCard = document.getElementById("him-card");
     const herText = document.getElementById("her-text");
     const himText = document.getElementById("him-text");
+    const music = document.getElementById("yol-audio");
 
-    let ytPlayer = null;
-    let ytApiReady = false;
-    let ytWarming = false;
-    let musicPlaying = false;
     let running = false;
     let timers = [];
     let speedTimer = null;
@@ -563,97 +542,56 @@
       startBtn.disabled = !!on;
     }
 
-    function stopYt() {
-      musicPlaying = false;
-      try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
-    }
-
-    window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
-      warmPlayer();
-    };
-    if (window.YT && window.YT.Player) {
-      ytApiReady = true;
-      warmPlayer();
-    }
-
-    // Sessiz ısınma — tıklamada buffer hazır olsun
-    function warmPlayer() {
-      if (ytPlayer || ytWarming || !ytApiReady) return;
-      ytWarming = true;
-      const dock = document.getElementById("yt-dock");
-      dock.innerHTML = "";
-      const host = document.createElement("div");
-      host.id = "yt-frame";
-      dock.appendChild(host);
+    function stopMusic() {
       try {
-        ytPlayer = new YT.Player("yt-frame", {
-          width: "220",
-          height: "124",
-          videoId: YT_ID,
-          playerVars: {
-            autoplay: 1,
-            start: START_AT,
-            mute: 1,
-            controls: 0,
-            rel: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            enablejsapi: 1
-          },
-          events: {
-            onReady: function (e) {
-              try {
-                e.target.mute();
-                e.target.seekTo(START_AT, true);
-                e.target.playVideo();
-              } catch (err) {}
-            },
-            onStateChange: function (e) {
-              if (e.data === 1) musicPlaying = true;
-              if (e.data === 2 || e.data === 0) musicPlaying = false;
-            }
-          }
-        });
-      } catch (err) {
-        ytWarming = false;
-      }
-    }
-
-    function kickLoud() {
-      if (!ytPlayer) return;
-      try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.seekTo(START_AT, true);
-        ytPlayer.playVideo();
+        music.pause();
+        music.currentTime = 0;
       } catch (e) {}
     }
 
-    function waitUntilPlaying(timeoutMs) {
+    function waitMusicReady(timeoutMs) {
       return new Promise(function (resolve) {
+        if (music.readyState >= 3) return resolve(true);
         const start = Date.now();
+        function done(ok) {
+          music.removeEventListener("canplaythrough", onReady);
+          music.removeEventListener("canplay", onReady);
+          resolve(ok);
+        }
+        function onReady() { done(true); }
+        music.addEventListener("canplaythrough", onReady, { once: true });
+        music.addEventListener("canplay", onReady, { once: true });
+        try { music.load(); } catch (e) {}
         (function tick() {
-          let state = -1;
-          try { state = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1; } catch (e) {}
-          if (state === 1 || musicPlaying) return resolve(true);
-          if (Date.now() - start > timeoutMs) return resolve(false);
-          setTimeout(tick, 120);
+          if (music.readyState >= 3) return done(true);
+          if (Date.now() - start > timeoutMs) return done(music.readyState >= 2);
+          setTimeout(tick, 100);
         })();
       });
     }
 
-    function ensurePlayer() {
+    // Tıklama jestinde play — sahne ancak ses gerçekten çalınca açılır
+    function startMusicInGesture() {
       return new Promise(function (resolve) {
-        if (ytPlayer && ytPlayer.playVideo) return resolve(true);
-        warmPlayer();
-        const start = Date.now();
-        (function tick() {
-          if (ytPlayer && ytPlayer.playVideo) return resolve(true);
-          if (Date.now() - start > 4000) return resolve(false);
-          if (ytApiReady) warmPlayer();
-          setTimeout(tick, 150);
-        })();
+        try {
+          music.pause();
+          music.currentTime = 0;
+          music.volume = 1;
+          music.muted = false;
+        } catch (e) {}
+
+        const p = music.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () { resolve(true); }).catch(function () {
+            // bir kez daha dene
+            try {
+              music.muted = false;
+              music.play().then(function () { resolve(true); }).catch(function () { resolve(false); });
+            } catch (err) { resolve(false); }
+          });
+        } else {
+          resolve(!music.paused);
+        }
       });
     }
 
@@ -702,7 +640,7 @@
       if (!running) return;
       running = false;
       clearAll();
-      stopYt();
+      stopMusic();
       endCard.classList.add("open");
       gsap.from("#end-card .box", { opacity: 0, y: 20, duration: 0.55, ease: "power3.out" });
       try {
@@ -737,43 +675,71 @@
       running = true;
       setLoading(true);
 
-      // Tıklama jestinde sesi aç + buffer bitince sahne
-      ensurePlayer().then(function (ok) {
+      // play() MUTLAKA tıklama jestinde — sonra buffer/çalma teyidi
+      try {
+        music.pause();
+        music.currentTime = 0;
+        music.muted = false;
+        music.volume = 1;
+      } catch (e) {}
+
+      const playP = music.play();
+
+      function go(ok) {
+        setLoading(false);
         if (!ok) {
-          setLoading(false);
           audioWarn.classList.add("show");
           running = false;
           return;
         }
-        kickLoud();
-        // jest içinde tekrar dürt
-        setTimeout(kickLoud, 180);
-        setTimeout(kickLoud, 500);
-        waitUntilPlaying(3200).then(function (playing) {
-          setLoading(false);
-          if (!playing) audioWarn.classList.add("show");
-          beginScene();
+        beginScene();
+      }
+
+      function waitAudible(timeoutMs) {
+        const t0 = Date.now();
+        (function tick() {
+          if (!music.paused && (music.currentTime > 0.02 || music.readyState >= 3)) {
+            return go(true);
+          }
+          if (Date.now() - t0 > timeoutMs) return go(!music.paused);
+          setTimeout(tick, 40);
+        })();
+      }
+
+      if (playP && typeof playP.then === "function") {
+        playP.then(function () {
+          waitAudible(3500);
+        }).catch(function () {
+          // jest kaçtıysa son bir deneme
+          startMusicInGesture().then(function (ok) { go(ok); });
         });
-      });
+      } else {
+        waitAudible(2000);
+      }
     }
 
-    // Sayfa açılınca sessiz ısın
-    document.addEventListener("DOMContentLoaded", function () {
-      if (ytApiReady) warmPlayer();
-    });
-    // İlk dokunuşta da API gecikmişse ısıt
-    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    // Sayfa açılır açılmaz buffer; ilk dokunuşta ses kilidini gevşet
+    try { music.load(); } catch (e) {}
+    ["pointerdown", "touchstart"].forEach(function (ev) {
       window.addEventListener(ev, function () {
-        if (ytApiReady) warmPlayer();
+        try {
+          const p = music.play();
+          if (p && p.then) {
+            p.then(function () {
+              music.pause();
+              music.currentTime = 0;
+            }).catch(function () {});
+          }
+        } catch (err) {}
       }, { once: true, passive: true });
     });
 
     startBtn.addEventListener("click", startRide);
     document.getElementById("back-btn").addEventListener("click", () => {
-      running = false; clearAll(); stopYt(); location.href = "index.html";
+      running = false; clearAll(); stopMusic(); location.href = "index.html";
     });
     document.getElementById("replay-btn").addEventListener("click", () => {
-      running = false; clearAll(); stopYt();
+      running = false; clearAll(); stopMusic();
       endCard.classList.remove("open");
       setLoading(false);
       try { gsap.set(bgPhoto, { clearProps: "all" }); } catch (e) {}
