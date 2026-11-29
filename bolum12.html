@@ -127,10 +127,17 @@
     /* STAGE */
     #stage {
       position: fixed; inset: 0;
-      opacity: 0; pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       background: #04050a;
     }
-    #stage.live { opacity: 1; pointer-events: auto; }
+    #stage.live {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto;
+    }
 
     .scene { position: absolute; inset: 0; overflow: hidden; }
     .bg-photo {
@@ -492,7 +499,7 @@
       if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
       if (camTween) { camTween.kill(); camTween = null; }
       if (beatTween) { beatTween.kill(); beatTween = null; }
-      try { gsap.killTweensOf([herCard, himCard, bgPhoto, boot, stage]); } catch (e) {}
+      try { gsap.killTweensOf([herCard, himCard, bgPhoto]); } catch (e) {}
     }
 
     function stopYt() {
@@ -610,20 +617,30 @@
       } catch (e) {}
     }
 
+    function openStage() {
+      boot.style.display = "none";
+      boot.style.visibility = "hidden";
+      boot.style.pointerEvents = "none";
+      stage.classList.add("live");
+      stage.style.opacity = "1";
+      stage.style.visibility = "visible";
+      stage.style.pointerEvents = "auto";
+      try { gsap.set(stage, { clearProps: "opacity,visibility" }); } catch (e) {}
+    }
+
     function startRide() {
       if (running || boot.classList.contains("is-mobile")) return;
       audioWarn.classList.remove("show");
       running = true;
 
-      // Sahneyi hemen aç — YouTube beklemesin
-      boot.style.display = "none";
-      stage.classList.add("live");
-      stage.style.opacity = "1";
+      // Önce sahne — müzik ikinci
+      openStage();
       try {
-        gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" });
-      } catch (e) {}
+        runSequence();
+      } catch (e) {
+        console.error(e);
+      }
 
-      // Ses: hazırsa hemen, değilse kısa deneme
       if (!playYt()) {
         let n = 0;
         const t = setInterval(() => {
@@ -634,8 +651,6 @@
           }
         }, 150);
       }
-
-      runSequence();
     }
 
     startBtn.addEventListener("click", startRide);
