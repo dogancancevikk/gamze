@@ -606,12 +606,12 @@
 
     let running = false;
     let timers = [];
-    let speedTimer = null;
-    let speedRaf = null;
+    let speedLoop = null;
     let camTween = null;
     let beatTween = null;
-    let speedNow = 118;
-    let speedTarget = 124;
+    let speedNow = 122;
+    let speedShown = 122;
+    let lastDigit = 122;
 
     // Audi VC tarzı: 0 km/h solda, 260 sağda
     const SPD_MAX = 260;
@@ -629,7 +629,6 @@
     }
 
     function buildGauge() {
-      // arc path
       const [ax0, ay0] = polar(100, 100, 78, ANG_MIN);
       const [ax1, ay1] = polar(100, 100, 78, ANG_MAX);
       gaugeArc.setAttribute(
@@ -666,42 +665,51 @@
           gaugeNums.appendChild(t);
         }
       }
-      setNeedle(speedNow, true);
+      paintNeedle(speedNow);
     }
 
-    function setNeedle(kmh, instant) {
+    function paintNeedle(kmh) {
       const ang = speedToAngle(kmh);
-      if (instant) {
-        needle.style.transition = "none";
-      } else {
-        needle.style.transition = "transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)";
+      needle.setAttribute("transform", "rotate(" + ang.toFixed(3) + " 100 100)");
+      const dig = Math.round(kmh);
+      if (dig !== lastDigit) {
+        lastDigit = dig;
+        speedRead.textContent = String(dig);
       }
-      needle.setAttribute("transform", "rotate(" + ang.toFixed(2) + " 100 100)");
-      speedRead.textContent = String(Math.round(kmh));
     }
 
-    function animateSpeedTo(target) {
-      speedTarget = target;
-      if (speedRaf) cancelAnimationFrame(speedRaf);
-      const start = speedNow;
-      const dest = speedTarget;
+    // Tek sürekli döngü: yavaş süzülen cruise, zıplama/jitter YOK
+    function startSpeedLoop() {
+      stopSpeedLoop();
+      speedNow = 122;
+      speedShown = 122;
+      paintNeedle(speedShown);
       const t0 = performance.now();
-      const dur = 420 + Math.random() * 280;
-      (function frame(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        // ease out
-        const e = 1 - Math.pow(1 - p, 3);
-        speedNow = start + (dest - start) * e;
-        // micro jitter like real needle
-        const jitter = (Math.random() - 0.5) * (p < 1 ? 0.6 : 0.15);
-        setNeedle(speedNow + jitter, true);
-        if (p < 1) speedRaf = requestAnimationFrame(frame);
-        else {
-          speedNow = dest;
-          setNeedle(speedNow, true);
-          speedRaf = null;
+      function frame(now) {
+        if (!running) {
+          speedLoop = null;
+          return;
         }
-      })(t0);
+        const t = (now - t0) / 1000;
+        // otoyol cruise: 120–130 bandında yavaş dalga
+        const cruise =
+          125 +
+          Math.sin(t * 0.28) * 4.2 +
+          Math.sin(t * 0.09 + 1.1) * 2.4;
+        // ağır lerp — ibre süzülür, yukarı-aşağı zıplamaz
+        speedNow += (cruise - speedNow) * 0.045;
+        speedShown += (speedNow - speedShown) * 0.12;
+        paintNeedle(speedShown);
+        speedLoop = requestAnimationFrame(frame);
+      }
+      speedLoop = requestAnimationFrame(frame);
+    }
+
+    function stopSpeedLoop() {
+      if (speedLoop) {
+        cancelAnimationFrame(speedLoop);
+        speedLoop = null;
+      }
     }
 
     buildGauge();
@@ -714,8 +722,7 @@
     function clearAll() {
       timers.forEach(clearTimeout);
       timers = [];
-      if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
-      if (speedRaf) { cancelAnimationFrame(speedRaf); speedRaf = null; }
+      stopSpeedLoop();
       if (camTween) { camTween.kill(); camTween = null; }
       if (beatTween) { beatTween.kill(); beatTween = null; }
       try { gsap.killTweensOf([herCard, himCard, bgPhoto]); } catch (e) {}
@@ -811,13 +818,7 @@
       const gap = 5200;
       BEATS.forEach((beat, i) => later(() => showBeat(beat), 600 + i * gap));
 
-      speedNow = 118;
-      animateSpeedTo(124);
-      speedTimer = setInterval(() => {
-        // gece otoyol: 110–145 bandında canlı ibre
-        const next = 110 + Math.floor(Math.random() * 36);
-        animateSpeedTo(next);
-      }, 900 + Math.floor(Math.random() * 700));
+      startSpeedLoop();
 
       later(finish, 600 + BEATS.length * gap + 900);
     }
