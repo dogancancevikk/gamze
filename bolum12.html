@@ -91,8 +91,34 @@
       border-color: rgba(255,255,255,0.5);
       transform: translateY(-1px);
     }
-    #start-btn:disabled { opacity: 0.4; cursor: wait; }
-    #boot .hint { margin-top: 18px; font-size: 12px; color: #6d7485; letter-spacing: 0.06em; }
+    #start-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    #boot .pc-only {
+      display: none;
+      color: var(--muted);
+      font-size: clamp(14px, 3.4vw, 16px);
+      line-height: 1.7;
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+    #boot.is-mobile .pc-only { display: block; }
+    #boot.is-mobile #start-btn { display: none; }
+    #boot.is-mobile .desktop-note { display: none; }
+    #boot .menu-link {
+      display: none;
+      margin-top: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.22);
+      min-height: 48px;
+      padding: 0 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    #boot.is-mobile .menu-link { display: inline-flex; }
     #audio-warn {
       display: none; margin-top: 14px; color: #ff8a80; font-size: 13px; line-height: 1.45;
     }
@@ -287,14 +313,12 @@
 
     #yt-dock {
       position: fixed;
-      width: 240px; height: 135px;
-      right: -220px; bottom: -100px;
-      opacity: 0.02; z-index: 1;
-      overflow: hidden; pointer-events: none;
-    }
-    #yt-dock.debug {
-      right: 8px; bottom: 8px; opacity: 1; pointer-events: auto;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      width: 200px; height: 112px;
+      left: 0; bottom: 0;
+      opacity: 0.01;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
     }
 
     @media (max-width: 640px) {
@@ -310,10 +334,10 @@
     <div class="card">
       <div class="eyebrow">Bölüm 12</div>
       <h1>Yol</h1>
-      <p>Gece. Beyaz A5.<br>Onun sözleri. Benim cevabım.<br>Ozbi — 0:48.</p>
-      <button id="start-btn" type="button" disabled>Yükleniyor…</button>
-      <p id="audio-warn">Ses açılamadı. Bir kez daha dene; telefon sessizde olmasın.</p>
-      <p class="hint">Kulaklık · ses açık · tek dokunuş</p>
+      <p class="pc-only">Yazıları net okumak için<br>bilgisayardan gir.</p>
+      <button id="start-btn" type="button">Başla</button>
+      <a class="menu-link" href="index.html">Ana menü</a>
+      <p id="audio-warn">Ses açılamadı. Bir kez daha dene.</p>
     </div>
   </div>
 
@@ -328,7 +352,6 @@
 
     <div class="hud">
       <button class="hud-btn" id="back-btn" type="button">Menü</button>
-      <div class="hud-chip"><span class="dot"></span> 0:48</div>
     </div>
 
     <div id="dialogue">
@@ -349,8 +372,7 @@
 
     <div id="end-card">
       <div class="box">
-        <h2>Yol bitti değil</h2>
-        <p>Sözler kaldı.<br>Cevap da kaldı.</p>
+        <h2>Yol</h2>
         <div class="actions">
           <a href="index.html">Ana menü</a>
           <button id="replay-btn" type="button">Tekrar</button>
@@ -443,6 +465,14 @@
     const herText = document.getElementById("her-text");
     const himText = document.getElementById("him-text");
 
+    function isPhone() {
+      const ua = navigator.userAgent || "";
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const narrow = Math.min(window.innerWidth, window.innerHeight) < 820;
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (coarse && narrow);
+    }
+    if (isPhone()) boot.classList.add("is-mobile");
+
     let ytPlayer = null;
     let ytReady = false;
     let running = false;
@@ -462,7 +492,7 @@
       if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
       if (camTween) { camTween.kill(); camTween = null; }
       if (beatTween) { beatTween.kill(); beatTween = null; }
-      gsap.killTweensOf([herCard, himCard, bgPhoto, boot, stage]);
+      try { gsap.killTweensOf([herCard, himCard, bgPhoto, boot, stage]); } catch (e) {}
     }
 
     function stopYt() {
@@ -470,60 +500,56 @@
     }
 
     function playYt() {
-      if (!ytPlayer || typeof ytPlayer.seekTo !== "function") throw new Error("yt not ready");
-      ytPlayer.seekTo(START_AT, true);
-      try { ytPlayer.unMute(); } catch (e) {}
-      try { ytPlayer.setVolume(100); } catch (e) {}
-      const st = ytPlayer.playVideo();
-      if (st && typeof st.then === "function") return st;
-      return Promise.resolve();
+      if (!ytPlayer || typeof ytPlayer.seekTo !== "function") return false;
+      try {
+        ytPlayer.seekTo(START_AT, true);
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
-    window.onYouTubeIframeAPIReady = function () {
+    function createYtPlayer() {
+      if (ytPlayer || !window.YT || !YT.Player) return;
       ytPlayer = new YT.Player("yt-player", {
-        width: 240,
-        height: 135,
+        width: 200,
+        height: 112,
         videoId: YT_ID,
-        host: "https://www.youtube.com",
         playerVars: {
           autoplay: 0,
           start: START_AT,
-          controls: 1,
+          controls: 0,
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
-          iv_load_policy: 3,
-          origin: location.origin
+          iv_load_policy: 3
         },
         events: {
           onReady() {
             ytReady = true;
-            startBtn.disabled = false;
-            startBtn.textContent = "Başla";
           },
           onError() {
             audioWarn.classList.add("show");
-            startBtn.disabled = false;
-            startBtn.textContent = "Başla";
-            document.getElementById("yt-dock").classList.add("debug");
           },
           onStateChange(e) {
             if (e.data === 1) audioWarn.classList.remove("show");
           }
         }
       });
-    };
+    }
 
+    window.onYouTubeIframeAPIReady = createYtPlayer;
     (function loadYt() {
+      if (window.YT && YT.Player) {
+        createYtPlayer();
+        return;
+      }
       const s = document.createElement("script");
       s.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(s);
-      setTimeout(() => {
-        if (!ytReady) {
-          startBtn.disabled = false;
-          startBtn.textContent = "Başla";
-        }
-      }, 7000);
     })();
 
     function showBeat(beat) {
@@ -584,32 +610,31 @@
       } catch (e) {}
     }
 
-    async function startRide() {
-      if (running) return;
+    function startRide() {
+      if (running || boot.classList.contains("is-mobile")) return;
       audioWarn.classList.remove("show");
+      running = true;
+
+      // Sahneyi hemen aç — YouTube beklemesin
+      boot.style.display = "none";
+      stage.classList.add("live");
+      stage.style.opacity = "1";
       try {
-        if (!ytReady) {
-          await new Promise((r) => {
-            let n = 0;
-            const t = setInterval(() => {
-              n++;
-              if (ytReady || n > 40) { clearInterval(t); r(); }
-            }, 100);
-          });
-        }
-        await playYt();
-      } catch (e) {
-        audioWarn.classList.add("show");
-        document.getElementById("yt-dock").classList.add("debug");
+        gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" });
+      } catch (e) {}
+
+      // Ses: hazırsa hemen, değilse kısa deneme
+      if (!playYt()) {
+        let n = 0;
+        const t = setInterval(() => {
+          n++;
+          if (playYt() || n > 30) {
+            clearInterval(t);
+            if (!ytReady) audioWarn.classList.add("show");
+          }
+        }, 150);
       }
 
-      running = true;
-      gsap.to(boot, {
-        opacity: 0, duration: 0.5, ease: "power2.in",
-        onComplete: () => { boot.style.display = "none"; }
-      });
-      stage.classList.add("live");
-      gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 1.05, ease: "power2.out" });
       runSequence();
     }
 
@@ -620,11 +645,8 @@
     document.getElementById("replay-btn").addEventListener("click", () => {
       running = false; clearAll(); stopYt();
       endCard.classList.remove("open");
-      gsap.set(bgPhoto, { clearProps: "all" });
+      try { gsap.set(bgPhoto, { clearProps: "all" }); } catch (e) {}
       startRide();
-    });
-    document.querySelector(".hud-chip").addEventListener("dblclick", () => {
-      document.getElementById("yt-dock").classList.toggle("debug");
     });
   </script>
 </body>
