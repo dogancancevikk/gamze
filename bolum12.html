@@ -111,6 +111,36 @@
       display: none; margin-top: 14px; color: #ff8a80; font-size: 13px; line-height: 1.45;
     }
     #audio-warn.show { display: block; }
+    #boot-loader {
+      display: none;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    #boot-loader.show { display: block; }
+    #boot-loader .bar {
+      margin: 12px auto 0;
+      width: min(100%, 220px);
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    #boot-loader .bar > span {
+      display: block;
+      height: 100%;
+      width: 40%;
+      background: rgba(255,122,162,0.85);
+      animation: loadSlide 0.9s ease-in-out infinite;
+    }
+    @keyframes loadSlide {
+      from { transform: translateX(-120%); }
+      to { transform: translateX(280%); }
+    }
+    #boot.loading #start-btn,
+    #boot.loading .menu-link { opacity: 0.35; pointer-events: none; }
 
     /* STAGE */
     #stage {
@@ -369,11 +399,13 @@
       <h1>Yol</h1>
       <button id="start-btn" type="button">Başla</button>
       <a class="menu-link" href="index.html">Ana menü</a>
+      <div id="boot-loader" aria-live="polite">Ses bağlanıyor<span class="bar"><span></span></span></div>
       <p id="audio-warn">Ses açılamadı. Bir kez daha dene.</p>
     </div>
   </div>
 
   <div id="yt-dock" aria-hidden="true"></div>
+  <script src="https://www.youtube.com/iframe_api"></script>
 
   <div id="stage">
     <div class="scene">
@@ -444,8 +476,8 @@
         him: "Laf üretmiyorum. Susmam umursamazlık değil. Bazen susup düzeltmeye çalışıyorum."
       },
       {
-        her: "Parçaladın",
-        him: "Parçalanan sadece sen değildin. Ben de dağıldım. Bunu görmezden gelme."
+        her: "Alışkınım öncelik olmamaya :)",
+        him: "Öncelik değildin deme. Dağılıyorken bile seni seçmeye çalışıyordum. Sen sadece görmedin."
       },
       {
         her: "Bana değersizliğimi kanıtlıyorsun",
@@ -492,6 +524,7 @@
     const stage = document.getElementById("stage");
     const startBtn = document.getElementById("start-btn");
     const audioWarn = document.getElementById("audio-warn");
+    const bootLoader = document.getElementById("boot-loader");
     const endCard = document.getElementById("end-card");
     const speedRead = document.getElementById("speed-read");
     const bgPhoto = document.getElementById("bg-photo");
@@ -500,7 +533,10 @@
     const herText = document.getElementById("her-text");
     const himText = document.getElementById("him-text");
 
-    let ytFrame = null;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytWarming = false;
+    let musicPlaying = false;
     let running = false;
     let timers = [];
     let speedTimer = null;
@@ -521,55 +557,104 @@
       try { gsap.killTweensOf([herCard, himCard, bgPhoto]); } catch (e) {}
     }
 
-    function ytCommand(func, args) {
-      if (!ytFrame || !ytFrame.contentWindow) return;
-      try {
-        ytFrame.contentWindow.postMessage(JSON.stringify({
-          event: "command",
-          func: func,
-          args: args || []
-        }), "*");
-      } catch (e) {}
+    function setLoading(on) {
+      boot.classList.toggle("loading", !!on);
+      bootLoader.classList.toggle("show", !!on);
+      startBtn.disabled = !!on;
     }
 
     function stopYt() {
-      ytCommand("pauseVideo");
-      const dock = document.getElementById("yt-dock");
-      if (dock) dock.innerHTML = "";
-      ytFrame = null;
+      musicPlaying = false;
+      try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
     }
 
-    // Tıklama jesti içinde autoplay=1 — en güvenilir yol
-    function startMusic() {
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      warmPlayer();
+    };
+    if (window.YT && window.YT.Player) {
+      ytApiReady = true;
+      warmPlayer();
+    }
+
+    // Sessiz ısınma — tıklamada buffer hazır olsun
+    function warmPlayer() {
+      if (ytPlayer || ytWarming || !ytApiReady) return;
+      ytWarming = true;
       const dock = document.getElementById("yt-dock");
       dock.innerHTML = "";
-      const iframe = document.createElement("iframe");
-      iframe.id = "yt-frame";
-      iframe.title = "music";
-      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-      iframe.setAttribute("allowfullscreen", "true");
-      iframe.referrerPolicy = "strict-origin-when-cross-origin";
-      iframe.src = "https://www.youtube.com/embed/" + YT_ID +
-        "?autoplay=1&start=" + START_AT +
-        "&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&controls=0";
-      dock.appendChild(iframe);
-      ytFrame = iframe;
+      const host = document.createElement("div");
+      host.id = "yt-frame";
+      dock.appendChild(host);
+      try {
+        ytPlayer = new YT.Player("yt-frame", {
+          width: "220",
+          height: "124",
+          videoId: YT_ID,
+          playerVars: {
+            autoplay: 1,
+            start: START_AT,
+            mute: 1,
+            controls: 0,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            enablejsapi: 1
+          },
+          events: {
+            onReady: function (e) {
+              try {
+                e.target.mute();
+                e.target.seekTo(START_AT, true);
+                e.target.playVideo();
+              } catch (err) {}
+            },
+            onStateChange: function (e) {
+              if (e.data === 1) musicPlaying = true;
+              if (e.data === 2 || e.data === 0) musicPlaying = false;
+            }
+          }
+        });
+      } catch (err) {
+        ytWarming = false;
+      }
+    }
 
-      // jest bozulmadan unmute/play komutu
-      const kick = function () {
-        ytCommand("unMute");
-        ytCommand("setVolume", [100]);
-        ytCommand("seekTo", [START_AT, true]);
-        ytCommand("playVideo");
-      };
-      iframe.addEventListener("load", function () {
-        kick();
-        setTimeout(kick, 400);
-        setTimeout(kick, 1200);
+    function kickLoud() {
+      if (!ytPlayer) return;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.seekTo(START_AT, true);
+        ytPlayer.playVideo();
+      } catch (e) {}
+    }
+
+    function waitUntilPlaying(timeoutMs) {
+      return new Promise(function (resolve) {
+        const start = Date.now();
+        (function tick() {
+          let state = -1;
+          try { state = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1; } catch (e) {}
+          if (state === 1 || musicPlaying) return resolve(true);
+          if (Date.now() - start > timeoutMs) return resolve(false);
+          setTimeout(tick, 120);
+        })();
       });
-      // load gecikirse de dene
-      setTimeout(kick, 800);
-      audioWarn.classList.remove("show");
+    }
+
+    function ensurePlayer() {
+      return new Promise(function (resolve) {
+        if (ytPlayer && ytPlayer.playVideo) return resolve(true);
+        warmPlayer();
+        const start = Date.now();
+        (function tick() {
+          if (ytPlayer && ytPlayer.playVideo) return resolve(true);
+          if (Date.now() - start > 4000) return resolve(false);
+          if (ytApiReady) warmPlayer();
+          setTimeout(tick, 150);
+        })();
+      });
     }
 
     function showBeat(beat) {
@@ -641,22 +726,47 @@
       try { gsap.set(stage, { clearProps: "opacity,visibility" }); } catch (e) {}
     }
 
+    function beginScene() {
+      openStage();
+      try { runSequence(); } catch (e) { console.error(e); }
+    }
+
     function startRide() {
       if (running) return;
       audioWarn.classList.remove("show");
       running = true;
+      setLoading(true);
 
-      // 1) Müzik — aynı tıklama jestinde
-      try { startMusic(); } catch (e) { audioWarn.classList.add("show"); }
-
-      // 2) Sahne + diyalog
-      openStage();
-      try {
-        runSequence();
-      } catch (e) {
-        console.error(e);
-      }
+      // Tıklama jestinde sesi aç + buffer bitince sahne
+      ensurePlayer().then(function (ok) {
+        if (!ok) {
+          setLoading(false);
+          audioWarn.classList.add("show");
+          running = false;
+          return;
+        }
+        kickLoud();
+        // jest içinde tekrar dürt
+        setTimeout(kickLoud, 180);
+        setTimeout(kickLoud, 500);
+        waitUntilPlaying(3200).then(function (playing) {
+          setLoading(false);
+          if (!playing) audioWarn.classList.add("show");
+          beginScene();
+        });
+      });
     }
+
+    // Sayfa açılınca sessiz ısın
+    document.addEventListener("DOMContentLoaded", function () {
+      if (ytApiReady) warmPlayer();
+    });
+    // İlk dokunuşta da API gecikmişse ısıt
+    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+      window.addEventListener(ev, function () {
+        if (ytApiReady) warmPlayer();
+      }, { once: true, passive: true });
+    });
 
     startBtn.addEventListener("click", startRide);
     document.getElementById("back-btn").addEventListener("click", () => {
@@ -665,6 +775,7 @@
     document.getElementById("replay-btn").addEventListener("click", () => {
       running = false; clearAll(); stopYt();
       endCard.classList.remove("open");
+      setLoading(false);
       try { gsap.set(bgPhoto, { clearProps: "all" }); } catch (e) {}
       startRide();
     });
