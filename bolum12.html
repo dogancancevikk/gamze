@@ -304,7 +304,9 @@
     }
     .dash.redline {
       filter:
-        drop-shadow(0 0 18px rgba(227,18,39,0.55))
+        drop-shadow(0 0 28px rgba(255,100,20,0.85))
+        drop-shadow(0 0 55px rgba(255,40,0,0.55))
+        drop-shadow(0 0 90px rgba(227,18,39,0.35))
         drop-shadow(0 12px 28px rgba(0,0,0,0.55));
     }
     .gauge {
@@ -395,28 +397,36 @@
       text-anchor: middle;
     }
     .dash.redline .gauge-meta { fill: #ff6b4a; }
-    .flames { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    .dash.redline .flames { opacity: 1; }
-    .flame {
-      transform-origin: center bottom;
-      animation: flameLick 0.35s ease-in-out infinite alternate;
-    }
-    .flame.f2 { animation-delay: 0.08s; animation-duration: 0.28s; }
-    .flame.f3 { animation-delay: 0.14s; animation-duration: 0.42s; }
-    .flame.f4 { animation-delay: 0.05s; animation-duration: 0.32s; }
-    .flame.f5 { animation-delay: 0.18s; animation-duration: 0.38s; }
-    @keyframes flameLick {
-      from { transform: translateY(0) scaleY(0.92) scaleX(1); opacity: 0.75; }
-      to { transform: translateY(-4px) scaleY(1.18) scaleX(0.92); opacity: 1; }
+    .flame-canvas {
+      position: absolute;
+      left: -40%;
+      top: -45%;
+      width: 180%;
+      height: 180%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      mix-blend-mode: screen;
+      transition: opacity 0.18s ease;
     }
     .heat-glow {
       opacity: 0;
       transition: opacity 0.3s ease;
     }
-    .dash.redline .heat-glow { opacity: 1; animation: heatPulse 0.55s ease-in-out infinite alternate; }
+    .dash.redline .heat-glow { opacity: 1; animation: heatPulse 0.45s ease-in-out infinite alternate; }
     @keyframes heatPulse {
-      from { opacity: 0.45; }
-      to { opacity: 0.95; }
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+    .dash.redline.shake {
+      animation: redlineShake 0.11s linear infinite;
+    }
+    @keyframes redlineShake {
+      0% { transform: translateX(-50%) translate(0, 0); }
+      25% { transform: translateX(-50%) translate(0.5px, -0.4px); }
+      50% { transform: translateX(-50%) translate(-0.4px, 0.5px); }
+      75% { transform: translateX(-50%) translate(0.35px, 0.25px); }
+      100% { transform: translateX(-50%) translate(0, 0); }
     }
 
     #end-card {
@@ -520,6 +530,7 @@
     </div>
 
     <div class="dash" id="dash" aria-hidden="true">
+      <canvas id="flame-canvas" class="flame-canvas" width="320" height="320"></canvas>
       <svg class="gauge" id="gauge" viewBox="0 0 200 200" role="img" aria-label="Hız göstergesi">
         <defs>
           <linearGradient id="gaugeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -532,11 +543,6 @@
             <stop offset="45%" stop-color="#e31227" stop-opacity="0.35"/>
             <stop offset="100%" stop-color="#e31227" stop-opacity="0"/>
           </radialGradient>
-          <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#ffb347"/>
-            <stop offset="45%" stop-color="#ff4d1a"/>
-            <stop offset="100%" stop-color="#e31227" stop-opacity="0.2"/>
-          </linearGradient>
           <filter id="needleGlow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="1.1" result="b"/>
             <feMerge>
@@ -555,13 +561,6 @@
         <path class="redline-arc" id="redline-arc" d=""/>
         <g id="gauge-ticks"></g>
         <g id="gauge-nums"></g>
-        <g class="flames" id="flames" transform="translate(0,0)">
-          <path class="flame f1" fill="url(#flameGrad)" d="M148 42 C150 34, 156 28, 152 18 C158 26, 160 34, 156 42 C154 46, 150 46, 148 42Z"/>
-          <path class="flame f2" fill="url(#flameGrad)" d="M158 48 C160 38, 168 32, 164 20 C172 30, 174 40, 168 50 C164 54, 160 54, 158 48Z"/>
-          <path class="flame f3" fill="url(#flameGrad)" d="M138 46 C140 36, 146 30, 142 20 C150 28, 152 38, 148 48 C144 52, 140 52, 138 46Z"/>
-          <path class="flame f4" fill="#ffb347" opacity="0.85" d="M154 40 C155 34, 160 30, 157 22 C162 28, 164 36, 160 42 C158 45, 155 44, 154 40Z"/>
-          <path class="flame f5" fill="#ff6a3d" d="M166 52 C168 44, 176 38, 172 26 C180 36, 182 46, 176 56 C172 60, 168 58, 166 52Z"/>
-        </g>
         <g id="needle" filter="url(#needleGlow)">
           <polygon class="needle-body" points="100,26 103.4,100 96.6,100"/>
           <circle class="needle-hub" cx="100" cy="100" r="9"/>
@@ -663,6 +662,8 @@
     const bootLoader = document.getElementById("boot-loader");
     const endCard = document.getElementById("end-card");
     const dash = document.getElementById("dash");
+    const flameCanvas = document.getElementById("flame-canvas");
+    const flameCtx = flameCanvas.getContext("2d", { alpha: true });
     const speedRead = document.getElementById("speed-read");
     const gaugeMeta = document.getElementById("gauge-meta");
     const needle = document.getElementById("needle");
@@ -690,13 +691,346 @@
     let lastDigit = 145;
     let lastAngPaint = null;
     let inRedline = false;
+    let flamePower = 0; // 0..1 yumuşak geçiş
 
     const SPD_MAX = 260;
     const ANG_MIN = -120;
     const ANG_MAX = 120;
     const REDLINE = 200;
-    const STIFF = 28;   // yay sertliği
-    const DAMP = 0.86;  // sönüm — yüksek = daha az salınım
+    const STIFF = 28;
+    const DAMP = 0.86;
+
+    // ——— Canvas ateş motoru (çok katmanlı redline fire) ———
+    const FireFX = {
+      particles: [],
+      embers: [],
+      sparks: [],
+      tongues: [],
+      t: 0,
+      cssW: 320,
+      cssH: 320,
+      active: false,
+      resize() {
+        const rect = dash.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        // CSS: left -40%, top -45%, width/height 180%
+        const cssW = Math.max(200, rect.width * 1.8);
+        const cssH = Math.max(200, rect.height * 1.8);
+        flameCanvas.style.width = cssW + "px";
+        flameCanvas.style.height = cssH + "px";
+        flameCanvas.width = Math.floor(cssW * dpr);
+        flameCanvas.height = Math.floor(cssH * dpr);
+        flameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.cssW = cssW;
+        this.cssH = cssH;
+        this.gx = cssW * (0.5 + 0.4) / 1.8;
+        this.gy = cssH * (0.5 + 0.45) / 1.8;
+        this.radius = (Math.min(cssW, cssH) / 1.8) * 0.40;
+      },
+      // gauge polar ile aynı: 0=üst, +saat saat; redline ~65°..120°
+      arcPoint(u) {
+        const deg = 64 + u * 56;
+        const rad = (deg - 90) * Math.PI / 180;
+        const nx = Math.cos(rad);
+        const ny = Math.sin(rad);
+        return {
+          x: this.gx + nx * this.radius,
+          y: this.gy + ny * this.radius,
+          nx: nx,
+          ny: ny
+        };
+      },
+      spawn(intensity) {
+        const n = 4 + Math.floor(intensity * 10);
+        for (let i = 0; i < n; i++) {
+          const u = 0.05 + Math.random() * 0.9;
+          const p = this.arcPoint(u);
+          const out = 1.0 + Math.random() * 2.4 * intensity;
+          this.particles.push({
+            x: p.x + p.nx * (6 + Math.random() * 12),
+            y: p.y + p.ny * (2 + Math.random() * 8) - Math.random() * 10,
+            vx: p.nx * out * 0.5 + (Math.random() - 0.5) * 1.2,
+            vy: p.ny * out * 0.2 - (2.8 + Math.random() * 4.5 * intensity),
+            life: 1,
+            decay: 0.012 + Math.random() * 0.018,
+            r: 5 + Math.random() * (8 + intensity * 10),
+            heat: 0.45 + Math.random() * 0.55,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSp: 0.12 + Math.random() * 0.2,
+            layer: Math.random()
+          });
+        }
+        // dilim (tongue) — uzun alev şekilleri
+        const tongueN = 2 + Math.floor(intensity * 4);
+        for (let k = 0; k < tongueN; k++) {
+          if (Math.random() > 0.85 * intensity && k > 0) continue;
+          const u = 0.12 + Math.random() * 0.75;
+          const p = this.arcPoint(u);
+          this.tongues.push({
+            x: p.x + p.nx * 8,
+            y: p.y + p.ny * 4,
+            ang: -Math.PI / 2 + (Math.random() - 0.5) * 0.9 + p.nx * 0.5,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.015,
+            len: 55 + Math.random() * 80 * intensity,
+            wid: 12 + Math.random() * 20 * intensity,
+            heat: 0.5 + Math.random() * 0.5
+          });
+        }
+        if (Math.random() < 0.75 * intensity) {
+          const p = this.arcPoint(0.2 + Math.random() * 0.65);
+          this.embers.push({
+            x: p.x + (Math.random() - 0.3) * 20,
+            y: p.y - 4,
+            vx: 0.6 + Math.random() * 2.6,
+            vy: -3.5 - Math.random() * 6.5,
+            life: 1,
+            decay: 0.006 + Math.random() * 0.012,
+            r: 1.6 + Math.random() * 3.2
+          });
+        }
+        if (Math.random() < 0.55 * intensity) {
+          const p = this.arcPoint(0.3 + Math.random() * 0.5);
+          this.sparks.push({
+            x: p.x,
+            y: p.y - 4,
+            vx: 1.6 + Math.random() * 4.2,
+            vy: -4.5 - Math.random() * 7,
+            life: 1,
+            decay: 0.022 + Math.random() * 0.035,
+            r: 1 + Math.random() * 2
+          });
+        }
+      },
+      colorFor(heat, alpha) {
+        const h = Math.max(0, Math.min(1, heat));
+        let r, g, b;
+        if (h > 0.75) {
+          const t = (h - 0.75) / 0.25;
+          r = 255; g = Math.floor(230 + 25 * t); b = Math.floor(150 + 90 * t);
+        } else if (h > 0.45) {
+          const t = (h - 0.45) / 0.3;
+          r = 255; g = Math.floor(110 + 120 * t); b = Math.floor(20 + 50 * (1 - t));
+        } else if (h > 0.2) {
+          const t = (h - 0.2) / 0.25;
+          r = Math.floor(220 + 35 * t); g = Math.floor(40 + 70 * t); b = 10;
+        } else {
+          const t = h / 0.2;
+          r = Math.floor(140 + 80 * t); g = Math.floor(8 + 30 * t); b = 4;
+        }
+        return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+      },
+      drawTongue(ctx, t) {
+        const a = Math.max(0, t.life);
+        const tipX = t.x + Math.cos(t.ang) * t.len * a;
+        const tipY = t.y + Math.sin(t.ang) * t.len * a;
+        const px = Math.cos(t.ang + Math.PI / 2);
+        const py = Math.sin(t.ang + Math.PI / 2);
+        const mid = 0.45;
+        const mx = t.x + Math.cos(t.ang) * t.len * mid * a;
+        const my = t.y + Math.sin(t.ang) * t.len * mid * a;
+        const w0 = t.wid * a;
+        const w1 = t.wid * 0.35 * a;
+        ctx.beginPath();
+        ctx.moveTo(t.x - px * w0, t.y - py * w0);
+        ctx.quadraticCurveTo(mx - px * w1, my - py * w1, tipX, tipY);
+        ctx.quadraticCurveTo(mx + px * w1, my + py * w1, t.x + px * w0, t.y + py * w0);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(t.x, t.y, tipX, tipY);
+        g.addColorStop(0, this.colorFor(t.heat * 0.5, 0.15 * a));
+        g.addColorStop(0.35, this.colorFor(t.heat, 0.7 * a));
+        g.addColorStop(0.75, this.colorFor(Math.min(1, t.heat + 0.25), 0.85 * a));
+        g.addColorStop(1, this.colorFor(1, 0));
+        ctx.fillStyle = g;
+        ctx.fill();
+      },
+      drawFlameShape(ctx, x, y, ang, len, wid, heat, alpha) {
+        const tipX = x + Math.cos(ang) * len;
+        const tipY = y + Math.sin(ang) * len;
+        const px = Math.cos(ang + Math.PI / 2);
+        const py = Math.sin(ang + Math.PI / 2);
+        const flick = Math.sin(this.t * 9 + x * 0.05) * wid * 0.18;
+        const mx = x + Math.cos(ang) * len * 0.42 + px * flick;
+        const my = y + Math.sin(ang) * len * 0.42 + py * flick;
+        ctx.beginPath();
+        ctx.moveTo(x - px * wid, y - py * wid);
+        ctx.quadraticCurveTo(mx - px * wid * 0.55, my - py * wid * 0.55, tipX, tipY);
+        ctx.quadraticCurveTo(mx + px * wid * 0.55, my + py * wid * 0.55, x + px * wid, y + py * wid);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(x, y, tipX, tipY);
+        g.addColorStop(0, this.colorFor(heat * 0.35, 0.05 * alpha));
+        g.addColorStop(0.2, this.colorFor(heat * 0.7, 0.55 * alpha));
+        g.addColorStop(0.55, this.colorFor(Math.min(1, heat + 0.15), 0.9 * alpha));
+        g.addColorStop(0.82, this.colorFor(1, 0.75 * alpha));
+        g.addColorStop(1, "rgba(255,255,240,0)");
+        ctx.fillStyle = g;
+        ctx.fill();
+      },
+      tick(intensity) {
+        const w = this.cssW;
+        const h = this.cssH;
+        if ((!this.active && intensity < 0.02) || !w) {
+          flameCtx.clearRect(0, 0, w || 320, h || 320);
+          flameCanvas.style.opacity = "0";
+          return;
+        }
+        this.t += 0.055;
+        flameCanvas.style.opacity = String(Math.min(1, 0.35 + intensity * 0.9));
+
+        const ctx = flameCtx;
+        const dpr = flameCanvas.width / Math.max(1, w);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, w, h);
+
+        if (intensity > 0.04) this.spawn(intensity);
+
+        // 1) koyu kırmızı dış alev gövdesi
+        ctx.globalCompositeOperation = "source-over";
+        if (intensity > 0.04) {
+          for (let i = 0; i < 6; i++) {
+            const u = 0.1 + i * 0.14;
+            const p = this.arcPoint(u);
+            const pulse = 0.85 + 0.15 * Math.sin(this.t * 5 + i);
+            const ang = -Math.PI / 2 + p.nx * 0.55 + Math.sin(this.t * 3 + i) * 0.2;
+            this.drawFlameShape(
+              ctx,
+              p.x + p.nx * 8,
+              p.y + p.ny * 4,
+              ang,
+              (42 + intensity * 58) * pulse,
+              (16 + intensity * 18) * pulse,
+              0.35 + i * 0.05,
+              0.55 * intensity
+            );
+          }
+        }
+
+        // 2) tongues
+        for (let i = this.tongues.length - 1; i >= 0; i--) {
+          const tng = this.tongues[i];
+          tng.ang += Math.sin(this.t * 5 + i) * 0.02;
+          tng.x += Math.cos(tng.ang) * 0.45;
+          tng.y += Math.sin(tng.ang) * 0.45;
+          tng.life -= tng.decay;
+          tng.len *= 0.99;
+          if (tng.life <= 0) {
+            this.tongues.splice(i, 1);
+            continue;
+          }
+          this.drawFlameShape(ctx, tng.x, tng.y, tng.ang, tng.len * tng.life, tng.wid * tng.life, tng.heat, tng.life);
+        }
+
+        // 3) sıcak çekirdek (screen)
+        ctx.globalCompositeOperation = "lighter";
+        if (intensity > 0.04) {
+          for (let i = 0; i < 5; i++) {
+            const u = 0.18 + i * 0.14;
+            const p = this.arcPoint(u);
+            const pulse = 0.8 + 0.2 * Math.sin(this.t * 6 + i * 1.7);
+            const ang = -Math.PI / 2 + p.nx * 0.4;
+            this.drawFlameShape(
+              ctx,
+              p.x + p.nx * 4,
+              p.y,
+              ang,
+              (28 + intensity * 36) * pulse,
+              (7 + intensity * 9) * pulse,
+              0.85,
+              0.65 * intensity * pulse
+            );
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.wobble += p.wobbleSp;
+          p.x += p.vx + Math.sin(p.wobble) * (0.8 + p.layer);
+          p.y += p.vy;
+          p.vx *= 0.99;
+          p.vy *= 0.985;
+          p.vy -= 0.03;
+          p.life -= p.decay;
+          p.r *= 0.97;
+          if (p.life <= 0 || p.r < 0.5) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          // küçük parçacıklar — texture, ana volume değil
+          const rr = Math.min(p.r, 18);
+          const a = Math.max(0, p.life) * 0.55;
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
+          g.addColorStop(0, this.colorFor(Math.min(1, p.heat + 0.25), a));
+          g.addColorStop(0.5, this.colorFor(p.heat * 0.7, a * 0.4));
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = this.embers.length - 1; i >= 0; i--) {
+          const e = this.embers[i];
+          e.x += e.vx + Math.sin(this.t * 2 + e.y) * 0.35;
+          e.y += e.vy;
+          e.vy += 0.012;
+          e.life -= e.decay;
+          if (e.life <= 0) {
+            this.embers.splice(i, 1);
+            continue;
+          }
+          const a = e.life;
+          ctx.fillStyle = "rgba(255,210,90," + (a * 0.95) + ")";
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,230," + (a * 0.55) + ")";
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const s = this.sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.09;
+          s.vx *= 0.99;
+          s.life -= s.decay;
+          if (s.life <= 0) {
+            this.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = "rgba(255,245,200," + s.life + ")";
+          ctx.lineWidth = s.r;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x - s.vx * 2.4, s.y - s.vy * 2.4);
+          ctx.stroke();
+        }
+
+        if (this.particles.length > 260) this.particles.splice(0, this.particles.length - 260);
+        if (this.tongues.length > 36) this.tongues.splice(0, this.tongues.length - 36);
+      },
+      start() {
+        this.active = true;
+        this.resize();
+      },
+      stop() {
+        this.active = false;
+        this.particles.length = 0;
+        this.embers.length = 0;
+        this.sparks.length = 0;
+        this.tongues.length = 0;
+        flameCtx.clearRect(0, 0, this.cssW || 320, this.cssH || 320);
+        flameCanvas.style.opacity = "0";
+      }
+    };
+
+    window.addEventListener("resize", function () {
+      if (FireFX.active) FireFX.resize();
+    });
 
     function speedToAngle(kmh) {
       const t = Math.max(0, Math.min(1, kmh / SPD_MAX));
@@ -755,7 +1089,19 @@
       if (on === inRedline) return;
       inRedline = on;
       dash.classList.toggle("redline", on);
+      dash.classList.toggle("shake", on);
       gaugeMeta.textContent = on ? "REDLINE" : "A5 · GECE";
+      if (on) FireFX.start();
+      else if (flamePower < 0.08) FireFX.stop();
+    }
+
+    function updateFlamePower(kmh) {
+      // redline'ın üstünde yoğunluk artar; çıkışta yumuşak sönüm
+      const over = Math.max(0, (kmh - (REDLINE - 6)) / 42);
+      const want = Math.min(1, over * over * 0.35 + over * 0.65);
+      flamePower += (want - flamePower) * (want > flamePower ? 0.22 : 0.08);
+      if (flamePower < 0.01) flamePower = 0;
+      setRedline(flamePower > 0.12 || kmh >= REDLINE - 2);
     }
 
     function paintNeedle(kmh, force) {
@@ -770,7 +1116,6 @@
         lastDigit = dig;
         speedRead.textContent = String(dig);
       }
-      setRedline(kmh >= REDLINE - 2);
     }
 
     // Senaryolu hedef hız: daha hızlı cruise + ara ara redline push
@@ -789,16 +1134,21 @@
         return 110 + (150 - 110) * e;
       }
 
-      // redline saldırıları — yalan değil, gerçekten kırmızıya sok
-      if (cycle > 11 && cycle < 15.5) {
-        const p = (cycle - 11) / 4.5;
-        const bump = Math.sin(Math.PI * Math.min(1, p)) * 68;
-        return Math.min(238, base + bump);
+      // redline saldırıları — alev görünsün diye erken + sık
+      if (cycle > 5.5 && cycle < 9.2) {
+        const p = (cycle - 5.5) / 3.7;
+        const bump = Math.sin(Math.PI * Math.min(1, p)) * 72;
+        return Math.min(242, base + bump);
       }
-      if (cycle > 22 && cycle < 25.2) {
-        const p = (cycle - 22) / 3.2;
-        const bump = Math.sin(Math.PI * Math.min(1, p)) * 55;
-        return Math.min(228, base + bump);
+      if (cycle > 13 && cycle < 17) {
+        const p = (cycle - 13) / 4;
+        const bump = Math.sin(Math.PI * Math.min(1, p)) * 78;
+        return Math.min(248, base + bump);
+      }
+      if (cycle > 21.5 && cycle < 25.5) {
+        const p = (cycle - 21.5) / 4;
+        const bump = Math.sin(Math.PI * Math.min(1, p)) * 65;
+        return Math.min(236, base + bump);
       }
       return Math.max(138, Math.min(178, base));
     }
@@ -835,6 +1185,8 @@
         needlePos = Math.max(0, Math.min(SPD_MAX, needlePos));
 
         paintNeedle(needlePos, false);
+        updateFlamePower(needlePos);
+        FireFX.tick(flamePower);
         speedLoop = requestAnimationFrame(frame);
       }
       speedLoop = requestAnimationFrame(frame);
@@ -845,7 +1197,11 @@
         cancelAnimationFrame(speedLoop);
         speedLoop = null;
       }
-      setRedline(false);
+      flamePower = 0;
+      FireFX.stop();
+      dash.classList.remove("redline", "shake");
+      inRedline = false;
+      gaugeMeta.textContent = "A5 · GECE";
     }
 
     buildGauge();
