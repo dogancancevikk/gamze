@@ -302,14 +302,25 @@
       pointer-events: none;
       filter: drop-shadow(0 12px 28px rgba(0,0,0,0.55));
     }
+    .dash.redline {
+      filter:
+        drop-shadow(0 0 18px rgba(227,18,39,0.55))
+        drop-shadow(0 12px 28px rgba(0,0,0,0.55));
+    }
     .gauge {
       width: 100%; height: 100%;
       display: block;
+      overflow: visible;
     }
     .gauge-face {
       fill: rgba(8,10,14,0.82);
       stroke: rgba(255,255,255,0.14);
       stroke-width: 2;
+      transition: fill 0.35s ease, stroke 0.35s ease;
+    }
+    .dash.redline .gauge-face {
+      fill: rgba(28,8,10,0.9);
+      stroke: rgba(227,18,39,0.55);
     }
     .gauge-ring {
       fill: none;
@@ -322,6 +333,16 @@
       stroke-width: 3;
       stroke-linecap: round;
     }
+    .redline-arc {
+      fill: none;
+      stroke: #e31227;
+      stroke-width: 5;
+      stroke-linecap: round;
+      opacity: 0;
+      filter: url(#flameBlur);
+      transition: opacity 0.25s ease;
+    }
+    .dash.redline .redline-arc { opacity: 1; }
     .tick-major { stroke: #f3efe6; stroke-width: 2; stroke-linecap: round; }
     .tick-minor { stroke: rgba(243,239,230,0.35); stroke-width: 1.2; stroke-linecap: round; }
     .tick-red { stroke: #e31227; stroke-width: 2.2; stroke-linecap: round; }
@@ -335,10 +356,11 @@
       dominant-baseline: middle;
     }
     .needle {
-      transform-origin: 100px 100px;
-      transition: none;
+      transform-box: fill-box;
+      transform-origin: center bottom;
     }
     .needle-body { fill: #e31227; }
+    .dash.redline .needle-body { fill: #ff2a3a; }
     .needle-hub {
       fill: #1a1d24;
       stroke: rgba(255,255,255,0.35);
@@ -353,7 +375,9 @@
       font-weight: 700;
       letter-spacing: -0.03em;
       text-anchor: middle;
+      transition: fill 0.25s ease;
     }
+    .dash.redline .digital-speed { fill: #ff5a66; }
     .digital-unit {
       fill: rgba(243,239,230,0.55);
       font-family: Manrope, system-ui, sans-serif;
@@ -369,6 +393,30 @@
       font-weight: 700;
       letter-spacing: 0.18em;
       text-anchor: middle;
+    }
+    .dash.redline .gauge-meta { fill: #ff6b4a; }
+    .flames { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .dash.redline .flames { opacity: 1; }
+    .flame {
+      transform-origin: center bottom;
+      animation: flameLick 0.35s ease-in-out infinite alternate;
+    }
+    .flame.f2 { animation-delay: 0.08s; animation-duration: 0.28s; }
+    .flame.f3 { animation-delay: 0.14s; animation-duration: 0.42s; }
+    .flame.f4 { animation-delay: 0.05s; animation-duration: 0.32s; }
+    .flame.f5 { animation-delay: 0.18s; animation-duration: 0.38s; }
+    @keyframes flameLick {
+      from { transform: translateY(0) scaleY(0.92) scaleX(1); opacity: 0.75; }
+      to { transform: translateY(-4px) scaleY(1.18) scaleX(0.92); opacity: 1; }
+    }
+    .heat-glow {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .dash.redline .heat-glow { opacity: 1; animation: heatPulse 0.55s ease-in-out infinite alternate; }
+    @keyframes heatPulse {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
     }
 
     #end-card {
@@ -471,7 +519,7 @@
       </div>
     </div>
 
-    <div class="dash" aria-hidden="true">
+    <div class="dash" id="dash" aria-hidden="true">
       <svg class="gauge" id="gauge" viewBox="0 0 200 200" role="img" aria-label="Hız göstergesi">
         <defs>
           <linearGradient id="gaugeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -479,28 +527,50 @@
             <stop offset="70%" stop-color="#f3efe6" stop-opacity="0.55"/>
             <stop offset="100%" stop-color="#e31227" stop-opacity="0.95"/>
           </linearGradient>
-          <filter id="needleGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="1.2" result="b"/>
+          <radialGradient id="heatGrad" cx="78%" cy="28%" r="45%">
+            <stop offset="0%" stop-color="#ff4d1a" stop-opacity="0.85"/>
+            <stop offset="45%" stop-color="#e31227" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#e31227" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#ffb347"/>
+            <stop offset="45%" stop-color="#ff4d1a"/>
+            <stop offset="100%" stop-color="#e31227" stop-opacity="0.2"/>
+          </linearGradient>
+          <filter id="needleGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="1.1" result="b"/>
             <feMerge>
               <feMergeNode in="b"/>
               <feMergeNode in="SourceGraphic"/>
             </feMerge>
           </filter>
+          <filter id="flameBlur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="1.6"/>
+          </filter>
         </defs>
+        <circle class="heat-glow" cx="100" cy="100" r="94" fill="url(#heatGrad)"/>
         <circle class="gauge-face" cx="100" cy="100" r="92"/>
         <circle class="gauge-ring" cx="100" cy="100" r="78"/>
         <path class="gauge-arc" id="gauge-arc" d=""/>
+        <path class="redline-arc" id="redline-arc" d=""/>
         <g id="gauge-ticks"></g>
         <g id="gauge-nums"></g>
-        <g class="needle" id="needle" filter="url(#needleGlow)">
-          <polygon class="needle-body" points="100,28 103.2,100 96.8,100"/>
+        <g class="flames" id="flames" transform="translate(0,0)">
+          <path class="flame f1" fill="url(#flameGrad)" d="M148 42 C150 34, 156 28, 152 18 C158 26, 160 34, 156 42 C154 46, 150 46, 148 42Z"/>
+          <path class="flame f2" fill="url(#flameGrad)" d="M158 48 C160 38, 168 32, 164 20 C172 30, 174 40, 168 50 C164 54, 160 54, 158 48Z"/>
+          <path class="flame f3" fill="url(#flameGrad)" d="M138 46 C140 36, 146 30, 142 20 C150 28, 152 38, 148 48 C144 52, 140 52, 138 46Z"/>
+          <path class="flame f4" fill="#ffb347" opacity="0.85" d="M154 40 C155 34, 160 30, 157 22 C162 28, 164 36, 160 42 C158 45, 155 44, 154 40Z"/>
+          <path class="flame f5" fill="#ff6a3d" d="M166 52 C168 44, 176 38, 172 26 C180 36, 182 46, 176 56 C172 60, 168 58, 166 52Z"/>
+        </g>
+        <g id="needle" filter="url(#needleGlow)">
+          <polygon class="needle-body" points="100,26 103.4,100 96.6,100"/>
           <circle class="needle-hub" cx="100" cy="100" r="9"/>
           <circle class="needle-cap" cx="100" cy="100" r="3.2"/>
         </g>
         <g class="digital-wrap">
-          <text class="digital-speed" id="speed-read" x="100" y="138">124</text>
+          <text class="digital-speed" id="speed-read" x="100" y="138">145</text>
           <text class="digital-unit" x="100" y="152">KM/H</text>
-          <text class="gauge-meta" x="100" y="168">A5 · GECE</text>
+          <text class="gauge-meta" id="gauge-meta" x="100" y="168">A5 · GECE</text>
         </g>
       </svg>
     </div>
@@ -592,11 +662,14 @@
     const audioWarn = document.getElementById("audio-warn");
     const bootLoader = document.getElementById("boot-loader");
     const endCard = document.getElementById("end-card");
+    const dash = document.getElementById("dash");
     const speedRead = document.getElementById("speed-read");
+    const gaugeMeta = document.getElementById("gauge-meta");
     const needle = document.getElementById("needle");
     const gaugeTicks = document.getElementById("gauge-ticks");
     const gaugeNums = document.getElementById("gauge-nums");
     const gaugeArc = document.getElementById("gauge-arc");
+    const redlineArc = document.getElementById("redline-arc");
     const bgPhoto = document.getElementById("bg-photo");
     const herCard = document.getElementById("her-card");
     const himCard = document.getElementById("him-card");
@@ -609,14 +682,21 @@
     let speedLoop = null;
     let camTween = null;
     let beatTween = null;
-    let speedNow = 122;
-    let speedShown = 122;
-    let lastDigit = 122;
 
-    // Audi VC tarzı: 0 km/h solda, 260 sağda
+    // Spring ibre — yumuşak kayma, zıplama yok
+    let needlePos = 145;
+    let needleVel = 0;
+    let needleTarget = 145;
+    let lastDigit = 145;
+    let lastAngPaint = null;
+    let inRedline = false;
+
     const SPD_MAX = 260;
     const ANG_MIN = -120;
     const ANG_MAX = 120;
+    const REDLINE = 200;
+    const STIFF = 28;   // yay sertliği
+    const DAMP = 0.86;  // sönüm — yüksek = daha az salınım
 
     function speedToAngle(kmh) {
       const t = Math.max(0, Math.min(1, kmh / SPD_MAX));
@@ -628,21 +708,24 @@
       return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
     }
 
+    function arcPath(r, a0, a1) {
+      const [x0, y0] = polar(100, 100, r, a0);
+      const [x1, y1] = polar(100, 100, r, a1);
+      const large = (a1 - a0) > 180 ? 1 : 0;
+      return "M " + x0.toFixed(2) + " " + y0.toFixed(2) +
+        " A " + r + " " + r + " 0 " + large + " 1 " + x1.toFixed(2) + " " + y1.toFixed(2);
+    }
+
     function buildGauge() {
-      const [ax0, ay0] = polar(100, 100, 78, ANG_MIN);
-      const [ax1, ay1] = polar(100, 100, 78, ANG_MAX);
-      gaugeArc.setAttribute(
-        "d",
-        "M " + ax0.toFixed(2) + " " + ay0.toFixed(2) +
-        " A 78 78 0 1 1 " + ax1.toFixed(2) + " " + ay1.toFixed(2)
-      );
+      gaugeArc.setAttribute("d", arcPath(78, ANG_MIN, ANG_MAX));
+      redlineArc.setAttribute("d", arcPath(78, speedToAngle(REDLINE), ANG_MAX));
 
       gaugeTicks.innerHTML = "";
       gaugeNums.innerHTML = "";
       for (let v = 0; v <= SPD_MAX; v += 10) {
         const ang = speedToAngle(v);
         const major = v % 20 === 0;
-        const red = v >= 200;
+        const red = v >= REDLINE;
         const r1 = 70;
         const r0 = major ? 58 : 64;
         const [x0, y0] = polar(100, 100, r0, ang);
@@ -665,41 +748,93 @@
           gaugeNums.appendChild(t);
         }
       }
-      paintNeedle(speedNow);
+      paintNeedle(needlePos, true);
     }
 
-    function paintNeedle(kmh) {
+    function setRedline(on) {
+      if (on === inRedline) return;
+      inRedline = on;
+      dash.classList.toggle("redline", on);
+      gaugeMeta.textContent = on ? "REDLINE" : "A5 · GECE";
+    }
+
+    function paintNeedle(kmh, force) {
       const ang = speedToAngle(kmh);
+      if (!force && lastAngPaint !== null && Math.abs(ang - lastAngPaint) < 0.04) {
+        return;
+      }
+      lastAngPaint = ang;
       needle.setAttribute("transform", "rotate(" + ang.toFixed(3) + " 100 100)");
       const dig = Math.round(kmh);
       if (dig !== lastDigit) {
         lastDigit = dig;
         speedRead.textContent = String(dig);
       }
+      setRedline(kmh >= REDLINE - 2);
     }
 
-    // Tek sürekli döngü: yavaş süzülen cruise, zıplama/jitter YOK
+    // Senaryolu hedef hız: daha hızlı cruise + ara ara redline push
+    function targetSpeedAt(t) {
+      // t saniye
+      const cycle = t % 28;
+      let base =
+        152 +
+        Math.sin(t * 0.22) * 8 +
+        Math.sin(t * 0.07 + 0.8) * 5;
+
+      // açılış ivmesi
+      if (t < 3.5) {
+        const p = t / 3.5;
+        const e = 1 - Math.pow(1 - p, 2.4);
+        return 110 + (150 - 110) * e;
+      }
+
+      // redline saldırıları — yalan değil, gerçekten kırmızıya sok
+      if (cycle > 11 && cycle < 15.5) {
+        const p = (cycle - 11) / 4.5;
+        const bump = Math.sin(Math.PI * Math.min(1, p)) * 68;
+        return Math.min(238, base + bump);
+      }
+      if (cycle > 22 && cycle < 25.2) {
+        const p = (cycle - 22) / 3.2;
+        const bump = Math.sin(Math.PI * Math.min(1, p)) * 55;
+        return Math.min(228, base + bump);
+      }
+      return Math.max(138, Math.min(178, base));
+    }
+
     function startSpeedLoop() {
       stopSpeedLoop();
-      speedNow = 122;
-      speedShown = 122;
-      paintNeedle(speedShown);
+      needlePos = 118;
+      needleVel = 0;
+      needleTarget = 145;
+      lastAngPaint = null;
+      setRedline(false);
+      paintNeedle(needlePos, true);
+
       const t0 = performance.now();
+      let prev = t0;
+
       function frame(now) {
         if (!running) {
           speedLoop = null;
           return;
         }
+        const dt = Math.min(0.033, (now - prev) / 1000);
+        prev = now;
         const t = (now - t0) / 1000;
-        // otoyol cruise: 120–130 bandında yavaş dalga
-        const cruise =
-          125 +
-          Math.sin(t * 0.28) * 4.2 +
-          Math.sin(t * 0.09 + 1.1) * 2.4;
-        // ağır lerp — ibre süzülür, yukarı-aşağı zıplamaz
-        speedNow += (cruise - speedNow) * 0.045;
-        speedShown += (speedNow - speedShown) * 0.12;
-        paintNeedle(speedShown);
+
+        needleTarget = targetSpeedAt(t);
+
+        // spring-damper: gerçekçi ibre kayması
+        const accel = (needleTarget - needlePos) * STIFF;
+        needleVel = (needleVel + accel * dt) * Math.pow(DAMP, dt * 60);
+        // hız limiti — sapıtmayı kes
+        needleVel = Math.max(-90, Math.min(90, needleVel));
+        needlePos += needleVel * dt;
+        needlePos = Math.max(0, Math.min(SPD_MAX, needlePos));
+
+        paintNeedle(needlePos, false);
         speedLoop = requestAnimationFrame(frame);
       }
       speedLoop = requestAnimationFrame(frame);
@@ -710,6 +845,7 @@
         cancelAnimationFrame(speedLoop);
         speedLoop = null;
       }
+      setRedline(false);
     }
 
     buildGauge();
