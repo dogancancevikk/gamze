@@ -2,7 +2,7 @@
   const NS = "gmonlinevbm3nd6sa8";
   const KEY = "eade82d382f1c3e82303ec5c19fdcbb354cfc81e030972940ad42dfba1c19a33";
   const ENDPOINT = `https://mantledb.sh/v2/${NS}/hits/recent`;
-  const MAX_HITS = 180;
+  const MAX_HITS = 160;
   const DEDUPE_MS = 45000;
 
   const BOT_RULES = [
@@ -31,6 +31,77 @@
     return { bot: false, botName: null };
   }
 
+  function deviceProfile(ua) {
+    const u = ua || "";
+    const touch =
+      (navigator.maxTouchPoints || 0) > 0 ||
+      (window.matchMedia && matchMedia("(pointer: coarse)").matches);
+    const w = Math.min(screen.width || 0, screen.height || 0);
+    const h = Math.max(screen.width || 0, screen.height || 0);
+
+    let form = "pc";
+    if (/iPad|Tablet|Kindle|Silk|PlayBook/i.test(u)) form = "tablet";
+    else if (/Mobi|Android.+Mobile|iPhone|iPod|Windows Phone|webOS|BlackBerry/i.test(u)) form = "phone";
+    else if (touch && w > 0 && w <= 820) form = w >= 600 ? "tablet" : "phone";
+    else if (touch && w > 820) form = "tablet";
+
+    let os = "Diğer";
+    if (/Windows NT/i.test(u)) os = "Windows";
+    else if (/Android/i.test(u)) os = "Android";
+    else if (/iPhone|iPad|iPod/i.test(u)) os = "iOS";
+    else if (/Mac OS X|Macintosh/i.test(u)) os = touch ? "iPadOS/macOS" : "macOS";
+    else if (/CrOS/i.test(u)) os = "ChromeOS";
+    else if (/Linux/i.test(u)) os = "Linux";
+
+    let browser = "Diğer";
+    if (/Edg\//i.test(u)) browser = "Edge";
+    else if (/OPR\/|Opera/i.test(u)) browser = "Opera";
+    else if (/SamsungBrowser/i.test(u)) browser = "Samsung";
+    else if (/Firefox\//i.test(u)) browser = "Firefox";
+    else if (/CriOS/i.test(u)) browser = "Chrome iOS";
+    else if (/FxiOS/i.test(u)) browser = "Firefox iOS";
+    else if (/Chrome\//i.test(u) && !/Edg\//i.test(u)) browser = "Chrome";
+    else if (/Safari\//i.test(u) && !/Chrome\//i.test(u) && !/CriOS/i.test(u)) browser = "Safari";
+
+    let model = "";
+    const iphone = u.match(/iPhone/);
+    const ipad = u.match(/iPad/);
+    if (iphone) model = "iPhone";
+    else if (ipad) model = "iPad";
+    else {
+      const and = u.match(/Android [^;]*;\s*([^)]+)\)/i);
+      if (and && and[1] && !/wv|Browser/i.test(and[1])) model = and[1].trim().slice(0, 40);
+    }
+
+    return {
+      d: form,
+      os,
+      br: browser,
+      model: model.slice(0, 40),
+      touch: !!touch,
+      dpr: Number(window.devicePixelRatio || 1),
+      vw: window.innerWidth || 0,
+      vh: window.innerHeight || 0,
+      ori:
+        screen.orientation && screen.orientation.type
+          ? screen.orientation.type
+          : window.innerWidth >= window.innerHeight
+            ? "landscape"
+            : "portrait",
+      net: (() => {
+        try {
+          const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          return c ? String(c.effectiveType || c.type || "").slice(0, 16) : "";
+        } catch {
+          return "";
+        }
+      })(),
+      mem: navigator.deviceMemory || null,
+      cores: navigator.hardwareConcurrency || null,
+      plat: String(navigator.platform || "").slice(0, 40)
+    };
+  }
+
   function sid() {
     try {
       const k = "gm_an_sid";
@@ -42,6 +113,20 @@
       return v;
     } catch {
       return "nosess";
+    }
+  }
+
+  function vid() {
+    try {
+      const k = "gm_an_vid";
+      let v = localStorage.getItem(k);
+      if (!v) {
+        v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch {
+      return "novid";
     }
   }
 
@@ -79,7 +164,8 @@
       return {
         c: j.country_code || j.country || "",
         ci: j.city || "",
-        o: j.organization || j.org || ""
+        o: j.organization || j.org || "",
+        region: j.region || j.region_name || ""
       };
     } catch {
       return {};
@@ -103,7 +189,7 @@
         "Content-Type": "application/json",
         "X-Mantle-Key": KEY
       },
-      body: JSON.stringify({ hits }),
+      body: JSON.stringify({ hits, v: 2 }),
       keepalive: true
     });
   }
@@ -114,6 +200,7 @@
 
     const ua = navigator.userAgent || "";
     const b = botInfo(ua);
+    const d = deviceProfile(ua);
     const g = await geoSoft();
 
     const hit = {
@@ -131,10 +218,25 @@
       })(),
       s: `${screen.width || 0}x${screen.height || 0}`,
       sid: sid(),
+      vid: vid(),
       bot: b.bot,
       bn: b.botName,
+      d: d.d,
+      os: d.os,
+      br: d.br,
+      model: d.model,
+      touch: d.touch,
+      dpr: d.dpr,
+      vw: d.vw,
+      vh: d.vh,
+      ori: d.ori,
+      net: d.net,
+      mem: d.mem,
+      cores: d.cores,
+      plat: d.plat,
       c: g.c || "",
       ci: g.ci || "",
+      region: g.region || "",
       o: String(g.o || "").slice(0, 80)
     };
 

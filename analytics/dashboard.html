@@ -12,9 +12,11 @@
       --line: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --accent: #e91e63;
       --ok: #3fb950;
       --warn: #d29922;
+      --phone: #58a6ff;
+      --pc: #a371f7;
+      --tablet: #79c0ff;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,7 +26,7 @@
       color: var(--text);
       min-height: 100vh;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; }
     h1 { font-size: 1.25rem; margin: 0 0 4px; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
     .gate {
@@ -40,31 +42,41 @@
       cursor: pointer; font-weight: 600; margin-top: 10px;
     }
     button.refresh { width: auto; padding: 10px 16px; margin: 0; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; justify-content: space-between; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
     }
-    .card .n { font-size: 1.6rem; font-weight: 700; }
+    .card .n { font-size: 1.55rem; font-weight: 700; }
     .card .l { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
     .tag {
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      margin: 0 4px 4px 0;
     }
     .tag.bot { background: rgba(210,153,34,.15); color: var(--warn); }
     .tag.human { background: rgba(63,185,80,.15); color: var(--ok); }
+    .tag.phone { background: rgba(88,166,255,.15); color: var(--phone); }
+    .tag.pc { background: rgba(163,113,247,.15); color: var(--pc); }
+    .tag.tablet { background: rgba(121,192,255,.15); color: var(--tablet); }
     .muted { color: var(--muted); }
     .err { color: #ff7b72; margin-top: 10px; }
     .panel { display: none; }
     .panel.on { display: block; }
-    .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .list-card h3 { margin: 0 0 10px; font-size: 0.95rem; }
     .list-card div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(48,54,61,.6); font-size: 0.85rem; }
     .list-card div:last-child { border-bottom: none; }
     code { font-size: 0.78rem; color: #ffa7c4; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters button {
+      background: #0d1117; border: 1px solid var(--line); color: var(--text);
+      border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 0.82rem;
+    }
+    .filters button.on { border-color: #e91e63; color: #ff7aa2; }
   </style>
 </head>
 <body>
@@ -81,7 +93,7 @@
       <div class="row">
         <div>
           <h1>gamze.online trafik</h1>
-          <div class="sub">Pasif günlük bakış · canlı bildirim yok · son ~180 hit</div>
+          <div class="sub">Telefon / PC / bot ayrımı · canlı bildirim yok · son ~160 hit</div>
         </div>
         <button class="refresh" id="refresh" type="button">Yenile</button>
       </div>
@@ -89,22 +101,32 @@
       <div class="cards" id="cards"></div>
       <div class="lists" id="lists"></div>
 
+      <div class="filters" id="filters">
+        <button type="button" data-f="all" class="on">Hepsi</button>
+        <button type="button" data-f="human">İnsan</button>
+        <button type="button" data-f="bot">Bot</button>
+        <button type="button" data-f="phone">Telefon</button>
+        <button type="button" data-f="pc">PC</button>
+        <button type="button" data-f="tablet">Tablet</button>
+      </div>
+
       <div class="card" style="overflow:auto;">
         <table>
           <thead>
             <tr>
               <th>Zaman</th>
               <th>Tip</th>
+              <th>Cihaz</th>
               <th>Yer</th>
               <th>Sayfa</th>
               <th>Referrer</th>
-              <th>Cihaz / UA</th>
+              <th>Detay</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <p class="sub" style="margin-top:14px;">Not: IP kişi mühürü değildir. Botlar + önizleme crawler’ları normal. Her satırı Gamze sanma.</p>
+      <p class="sub" style="margin-top:14px;">Not: aynı ziyaretçi `vid` ile tekrar gelebilir. Her insan hit ≠ Gamze. Eski kayıtlarda cihaz yoksa UA’dan tahmin edilir.</p>
     </div>
   </div>
 
@@ -112,8 +134,10 @@
     const NS = "gmonlinevbm3nd6sa8";
     const KEY = "eade82d382f1c3e82303ec5c19fdcbb354cfc81e030972940ad42dfba1c19a33";
     const ENDPOINT = `https://mantledb.sh/v2/${NS}/hits/recent`;
-    // basit kapı — kaynak kodda görünür; amaç rastgele göz değil
     const PASS = "medusa-panel";
+
+    let ALL = [];
+    let FILTER = "all";
 
     const gate = document.getElementById("gate");
     const panel = document.getElementById("panel");
@@ -126,20 +150,34 @@
     }
 
     document.getElementById("go").onclick = () => {
-      const v = document.getElementById("pw").value;
-      if (v === PASS) {
+      if (document.getElementById("pw").value === PASS) {
         sessionStorage.setItem("gm_an_ok", "1");
         unlock();
-      } else {
-        gateErr.textContent = "Yanlış şifre";
-      }
+      } else gateErr.textContent = "Yanlış şifre";
     };
     document.getElementById("pw").addEventListener("keydown", (e) => {
       if (e.key === "Enter") document.getElementById("go").click();
     });
     document.getElementById("refresh").onclick = load;
-
     if (sessionStorage.getItem("gm_an_ok") === "1") unlock();
+
+    document.getElementById("filters").onclick = (e) => {
+      const btn = e.target.closest("button[data-f]");
+      if (!btn) return;
+      FILTER = btn.dataset.f;
+      [...document.getElementById("filters").querySelectorAll("button")].forEach((b) =>
+        b.classList.toggle("on", b === btn)
+      );
+      render();
+    };
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function fmtTime(sec) {
       try {
@@ -147,6 +185,50 @@
       } catch {
         return String(sec);
       }
+    }
+
+    function inferDevice(h) {
+      if (h.d) return h.d;
+      const u = h.ua || "";
+      if (/iPad|Tablet|Kindle|Silk/i.test(u)) return "tablet";
+      if (/Mobi|Android.+Mobile|iPhone|iPod|Windows Phone/i.test(u)) return "phone";
+      const m = String(h.s || "").match(/^(\d+)x(\d+)$/);
+      if (m) {
+        const w = Math.min(+m[1], +m[2]);
+        if (w && w <= 520) return "phone";
+        if (w && w <= 820) return "tablet";
+      }
+      return "pc";
+    }
+
+    function inferOs(h) {
+      if (h.os) return h.os;
+      const u = h.ua || "";
+      if (/Windows NT/i.test(u)) return "Windows";
+      if (/Android/i.test(u)) return "Android";
+      if (/iPhone|iPad|iPod/i.test(u)) return "iOS";
+      if (/Mac OS X|Macintosh/i.test(u)) return "macOS";
+      if (/Linux/i.test(u)) return "Linux";
+      return "Diğer";
+    }
+
+    function inferBrowser(h) {
+      if (h.br) return h.br;
+      const u = h.ua || "";
+      if (/Edg\//i.test(u)) return "Edge";
+      if (/Firefox\//i.test(u)) return "Firefox";
+      if (/CriOS|Chrome\//i.test(u)) return "Chrome";
+      if (/Safari\//i.test(u)) return "Safari";
+      return "Diğer";
+    }
+
+    function enrich(h) {
+      return {
+        ...h,
+        d: inferDevice(h),
+        os: inferOs(h),
+        br: inferBrowser(h)
+      };
     }
 
     function topN(items, keyFn, n = 6) {
@@ -166,29 +248,78 @@
       }</div>`;
     }
 
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function deviceLabel(d) {
+      if (d === "phone") return "Telefon";
+      if (d === "tablet") return "Tablet";
+      return "PC";
     }
 
-    function shortUa(ua) {
-      const s = String(ua || "");
-      if (/iPhone|iPad/i.test(s)) return "iOS Safari/WebKit";
-      if (/Android/i.test(s)) return "Android";
-      if (/Windows/i.test(s)) return "Windows";
-      if (/Mac OS/i.test(s)) return "Mac";
-      return s.slice(0, 42) || "?";
+    function filtered() {
+      return ALL.filter((h) => {
+        if (FILTER === "all") return true;
+        if (FILTER === "human") return !h.bot;
+        if (FILTER === "bot") return !!h.bot;
+        return h.d === FILTER;
+      });
+    }
+
+    function render() {
+      const hits = filtered();
+      const humans = ALL.filter((h) => !h.bot);
+      const bots = ALL.filter((h) => h.bot);
+      const phones = ALL.filter((h) => !h.bot && h.d === "phone");
+      const pcs = ALL.filter((h) => !h.bot && h.d === "pc");
+      const tablets = ALL.filter((h) => !h.bot && h.d === "tablet");
+      const uniq = new Set(ALL.filter((h) => !h.bot && h.vid).map((h) => h.vid));
+
+      document.getElementById("cards").innerHTML = [
+        ["Toplam", ALL.length],
+        ["İnsan", humans.length],
+        ["Bot", bots.length],
+        ["Telefon", phones.length],
+        ["PC", pcs.length],
+        ["Tablet", tablets.length],
+        ["Tekil ziyaretçi", uniq.size || "—"]
+      ]
+        .map(([l, n]) => `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`)
+        .join("");
+
+      document.getElementById("lists").innerHTML =
+        renderList("Cihaz (insan)", topN(humans, (h) => deviceLabel(h.d))) +
+        renderList("OS", topN(humans, (h) => h.os)) +
+        renderList("Tarayıcı", topN(humans, (h) => h.br)) +
+        renderList("Botlar", topN(bots, (h) => h.bn || "Bot")) +
+        renderList("Ülkeler", topN(ALL, (h) => h.c || "(bilinmiyor)")) +
+        renderList("Şehirler", topN(ALL, (h) => h.ci || "(bilinmiyor)")) +
+        renderList("Sayfalar", topN(ALL, (h) => h.p || "/")) +
+        renderList("Referrer", topN(ALL, (h) => h.r || "(direkt)"));
+
+      document.getElementById("tbody").innerHTML = hits
+        .map((h) => {
+          const place = [h.c, h.region, h.ci].filter(Boolean).join(" / ") || "—";
+          const org = h.o ? `<div class="muted">${escapeHtml(h.o)}</div>` : "";
+          const model = h.model ? ` · ${escapeHtml(h.model)}` : "";
+          const net = h.net ? ` · ${escapeHtml(h.net)}` : "";
+          const view = h.vw ? `${h.vw}×${h.vh}` : "";
+          return `<tr>
+            <td>${escapeHtml(fmtTime(h.t))}</td>
+            <td><span class="tag ${h.bot ? "bot" : "human"}">${h.bot ? escapeHtml(h.bn || "Bot") : "İnsan"}</span></td>
+            <td>
+              <span class="tag ${escapeHtml(h.d)}">${escapeHtml(deviceLabel(h.d))}</span>
+              <div>${escapeHtml(h.os)} · ${escapeHtml(h.br)}${model}</div>
+              <div class="muted">${escapeHtml(h.s || "")}${view ? " · vp " + escapeHtml(view) : ""}${h.ori ? " · " + escapeHtml(h.ori) : ""}${net}</div>
+            </td>
+            <td>${escapeHtml(place)}${org}</td>
+            <td><code>${escapeHtml(h.p || "/")}</code></td>
+            <td class="muted">${escapeHtml(h.r || "—")}</td>
+            <td class="muted">sid ${escapeHtml((h.sid || "").slice(0, 8))}${h.vid ? "<br>vid " + escapeHtml(String(h.vid).slice(0, 8)) : ""}${h.touch != null ? "<br>touch " + (h.touch ? "evet" : "hayır") : ""}${h.tz ? "<br>" + escapeHtml(h.tz) : ""}</td>
+          </tr>`;
+        })
+        .join("");
     }
 
     async function load() {
-      const cards = document.getElementById("cards");
-      const lists = document.getElementById("lists");
-      const tbody = document.getElementById("tbody");
-      cards.innerHTML = `<div class="card"><div class="l">yükleniyor…</div></div>`;
-      tbody.innerHTML = "";
+      document.getElementById("cards").innerHTML = `<div class="card"><div class="l">yükleniyor…</div></div>`;
       try {
         const r = await fetch(ENDPOINT, {
           headers: { "X-Mantle-Key": KEY },
@@ -196,46 +327,10 @@
         });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const j = await r.json();
-        const hits = Array.isArray(j?.hits) ? j.hits.slice().reverse() : [];
-        const humans = hits.filter((h) => !h.bot);
-        const bots = hits.filter((h) => h.bot);
-        const countries = new Set(hits.map((h) => h.c).filter(Boolean));
-
-        cards.innerHTML = [
-          ["Toplam hit", hits.length],
-          ["İnsan", humans.length],
-          ["Bot", bots.length],
-          ["Ülke çeşit", countries.size]
-        ]
-          .map(
-            ([l, n]) =>
-              `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`
-          )
-          .join("");
-
-        lists.innerHTML =
-          renderList("Botlar", topN(bots, (h) => h.bn || "Bot")) +
-          renderList("Ülkeler", topN(hits, (h) => h.c || "(bilinmiyor)")) +
-          renderList("Şehirler", topN(hits, (h) => h.ci || "(bilinmiyor)")) +
-          renderList("Sayfalar", topN(hits, (h) => h.p || "/")) +
-          renderList("Referrer", topN(hits, (h) => h.r || "(direkt)"));
-
-        tbody.innerHTML = hits
-          .map((h) => {
-            const place = [h.c, h.ci].filter(Boolean).join(" / ") || "—";
-            const org = h.o ? `<div class="muted">${escapeHtml(h.o)}</div>` : "";
-            return `<tr>
-              <td>${escapeHtml(fmtTime(h.t))}</td>
-              <td><span class="tag ${h.bot ? "bot" : "human"}">${h.bot ? escapeHtml(h.bn || "Bot") : "İnsan"}</span></td>
-              <td>${escapeHtml(place)}${org}</td>
-              <td><code>${escapeHtml(h.p || "/")}</code></td>
-              <td class="muted">${escapeHtml(h.r || "—")}</td>
-              <td>${escapeHtml(shortUa(h.ua))}<div class="muted">${escapeHtml(h.tz || "")} · ${escapeHtml(h.s || "")}</div></td>
-            </tr>`;
-          })
-          .join("");
+        ALL = (Array.isArray(j?.hits) ? j.hits : []).map(enrich).reverse();
+        render();
       } catch (e) {
-        cards.innerHTML = `<div class="card"><div class="l err">Okunamadı: ${escapeHtml(e.message || e)}</div></div>`;
+        document.getElementById("cards").innerHTML = `<div class="card"><div class="l err">Okunamadı: ${escapeHtml(e.message || e)}</div></div>`;
       }
     }
   </script>
