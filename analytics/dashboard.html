@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>gm analytics</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --line: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #e91e63;
+      --ok: #3fb950;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, Segoe UI, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #2a1230 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+    h1 { font-size: 1.25rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .gate {
+      max-width: 360px; margin: 18vh auto; background: var(--card);
+      border: 1px solid var(--line); border-radius: 14px; padding: 22px;
+    }
+    .gate input, .gate button, button.refresh {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: #0d1117; color: var(--text); font-size: 1rem;
+    }
+    .gate button, button.refresh {
+      background: linear-gradient(180deg, #e91e63, #c2185b); border: none;
+      cursor: pointer; font-weight: 600; margin-top: 10px;
+    }
+    button.refresh { width: auto; padding: 10px 16px; margin: 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    }
+    .card .n { font-size: 1.6rem; font-weight: 700; }
+    .card .l { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+    }
+    .tag.bot { background: rgba(210,153,34,.15); color: var(--warn); }
+    .tag.human { background: rgba(63,185,80,.15); color: var(--ok); }
+    .muted { color: var(--muted); }
+    .err { color: #ff7b72; margin-top: 10px; }
+    .panel { display: none; }
+    .panel.on { display: block; }
+    .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .list-card h3 { margin: 0 0 10px; font-size: 0.95rem; }
+    .list-card div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(48,54,61,.6); font-size: 0.85rem; }
+    .list-card div:last-child { border-bottom: none; }
+    code { font-size: 0.78rem; color: #ffa7c4; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="gate" id="gate">
+      <h1>gm analytics</h1>
+      <p class="sub">Panel şifresi</p>
+      <input id="pw" type="password" placeholder="şifre" autocomplete="current-password" />
+      <button id="go" type="button">Gir</button>
+      <div class="err" id="gateErr"></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="row">
+        <div>
+          <h1>gamze.online trafik</h1>
+          <div class="sub">Pasif günlük bakış · canlı bildirim yok · son ~180 hit</div>
+        </div>
+        <button class="refresh" id="refresh" type="button">Yenile</button>
+      </div>
+
+      <div class="cards" id="cards"></div>
+      <div class="lists" id="lists"></div>
+
+      <div class="card" style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Zaman</th>
+              <th>Tip</th>
+              <th>Yer</th>
+              <th>Sayfa</th>
+              <th>Referrer</th>
+              <th>Cihaz / UA</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:14px;">Not: IP kişi mühürü değildir. Botlar + önizleme crawler’ları normal. Her satırı Gamze sanma.</p>
+    </div>
+  </div>
+
+  <script>
+    const NS = "gmonlinevbm3nd6sa8";
+    const KEY = "eade82d382f1c3e82303ec5c19fdcbb354cfc81e030972940ad42dfba1c19a33";
+    const ENDPOINT = `https://mantledb.sh/v2/${NS}/hits/recent`;
+    // basit kapı — kaynak kodda görünür; amaç rastgele göz değil
+    const PASS = "medusa-panel";
+
+    const gate = document.getElementById("gate");
+    const panel = document.getElementById("panel");
+    const gateErr = document.getElementById("gateErr");
+
+    function unlock() {
+      gate.style.display = "none";
+      panel.classList.add("on");
+      load();
+    }
+
+    document.getElementById("go").onclick = () => {
+      const v = document.getElementById("pw").value;
+      if (v === PASS) {
+        sessionStorage.setItem("gm_an_ok", "1");
+        unlock();
+      } else {
+        gateErr.textContent = "Yanlış şifre";
+      }
+    };
+    document.getElementById("pw").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("go").click();
+    });
+    document.getElementById("refresh").onclick = load;
+
+    if (sessionStorage.getItem("gm_an_ok") === "1") unlock();
+
+    function fmtTime(sec) {
+      try {
+        return new Date(sec * 1000).toLocaleString("tr-TR", { hour12: false });
+      } catch {
+        return String(sec);
+      }
+    }
+
+    function topN(items, keyFn, n = 6) {
+      const map = new Map();
+      for (const it of items) {
+        const k = keyFn(it) || "(boş)";
+        map.set(k, (map.get(k) || 0) + 1);
+      }
+      return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+    }
+
+    function renderList(title, rows) {
+      return `<div class="list-card"><h3>${title}</h3>${
+        rows.length
+          ? rows.map(([k, v]) => `<div><span>${escapeHtml(k)}</span><strong>${v}</strong></div>`).join("")
+          : `<div class="muted">veri yok</div>`
+      }</div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shortUa(ua) {
+      const s = String(ua || "");
+      if (/iPhone|iPad/i.test(s)) return "iOS Safari/WebKit";
+      if (/Android/i.test(s)) return "Android";
+      if (/Windows/i.test(s)) return "Windows";
+      if (/Mac OS/i.test(s)) return "Mac";
+      return s.slice(0, 42) || "?";
+    }
+
+    async function load() {
+      const cards = document.getElementById("cards");
+      const lists = document.getElementById("lists");
+      const tbody = document.getElementById("tbody");
+      cards.innerHTML = `<div class="card"><div class="l">yükleniyor…</div></div>`;
+      tbody.innerHTML = "";
+      try {
+        const r = await fetch(ENDPOINT, {
+          headers: { "X-Mantle-Key": KEY },
+          cache: "no-store"
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        const hits = Array.isArray(j?.hits) ? j.hits.slice().reverse() : [];
+        const humans = hits.filter((h) => !h.bot);
+        const bots = hits.filter((h) => h.bot);
+        const countries = new Set(hits.map((h) => h.c).filter(Boolean));
+
+        cards.innerHTML = [
+          ["Toplam hit", hits.length],
+          ["İnsan", humans.length],
+          ["Bot", bots.length],
+          ["Ülke çeşit", countries.size]
+        ]
+          .map(
+            ([l, n]) =>
+              `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`
+          )
+          .join("");
+
+        lists.innerHTML =
+          renderList("Botlar", topN(bots, (h) => h.bn || "Bot")) +
+          renderList("Ülkeler", topN(hits, (h) => h.c || "(bilinmiyor)")) +
+          renderList("Şehirler", topN(hits, (h) => h.ci || "(bilinmiyor)")) +
+          renderList("Sayfalar", topN(hits, (h) => h.p || "/")) +
+          renderList("Referrer", topN(hits, (h) => h.r || "(direkt)"));
+
+        tbody.innerHTML = hits
+          .map((h) => {
+            const place = [h.c, h.ci].filter(Boolean).join(" / ") || "—";
+            const org = h.o ? `<div class="muted">${escapeHtml(h.o)}</div>` : "";
+            return `<tr>
+              <td>${escapeHtml(fmtTime(h.t))}</td>
+              <td><span class="tag ${h.bot ? "bot" : "human"}">${h.bot ? escapeHtml(h.bn || "Bot") : "İnsan"}</span></td>
+              <td>${escapeHtml(place)}${org}</td>
+              <td><code>${escapeHtml(h.p || "/")}</code></td>
+              <td class="muted">${escapeHtml(h.r || "—")}</td>
+              <td>${escapeHtml(shortUa(h.ua))}<div class="muted">${escapeHtml(h.tz || "")} · ${escapeHtml(h.s || "")}</div></td>
+            </tr>`;
+          })
+          .join("");
+      } catch (e) {
+        cards.innerHTML = `<div class="card"><div class="l err">Okunamadı: ${escapeHtml(e.message || e)}</div></div>`;
+      }
+    }
+  </script>
+</body>
+</html>
