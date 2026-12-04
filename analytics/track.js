@@ -189,9 +189,101 @@
         "Content-Type": "application/json",
         "X-Mantle-Key": KEY
       },
-      body: JSON.stringify({ hits, v: 2 }),
+      body: JSON.stringify({ hits, v: 3 }),
       keepalive: true
     });
+  }
+
+  // ——— Dwell / engagement (pasif, canlı ping yok) ———
+  let ap = null;
+  function openEngagement() {
+    const startWall = Date.now();
+    let startVis = startWall;
+    let seenMs = 0;
+    let maxScr = 0;
+    let clk = 0;
+    let tap = 0;
+    let key = 0;
+    let mxScr = document.documentElement ? document.documentElement.scrollHeight : 0;
+
+    function scr() {
+      const h = document.documentElement && document.documentElement.scrollHeight;
+      const v = document.body && document.body.scrollHeight;
+      const m = Math.max(h || 0, v || 0);
+      if (m > 0) {
+        const y = (window.scrollY || document.documentElement.scrollTop || 0) + window.innerHeight;
+        const p = Math.min(100, Math.round((y / m) * 100));
+        if (p > maxScr) maxScr = p;
+      }
+    }
+
+    function oc() {
+      scr();
+    }
+
+    function onClick() {
+      clk++;
+    }
+    function onTouch() {
+      tap++;
+    }
+    function onKey() {
+      key++;
+    }
+    function onVis() {
+      const now = Date.now();
+      if (document.hidden) {
+        seenMs += now - startVis;
+      } else {
+        startVis = now;
+      }
+    }
+
+    scr();
+    window.addEventListener("scroll", scr, { passive: true });
+    window.addEventListener("resize", oc);
+    document.addEventListener("click", onClick);
+    document.addEventListener("touchstart", onTouch, { passive: true });
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVis);
+
+    let timer = null;
+    let beats = [];
+    let pageStartAt = startWall;
+
+    function snapshot() {
+      const now = Date.now();
+      const liveSeen = seenMs + (document.hidden ? 0 : now - startVis);
+      return {
+        wall: Math.round((now - pageStartAt) / 1000),
+        seen: Math.round(liveSeen / 1000),
+        scr: maxScr,
+        clk,
+        tap,
+        key
+      };
+    }
+
+    function beat() {
+      const s = snapshot();
+      beats.push(s);
+      if (beats.length > 40) beats = beats.slice(-40);
+    }
+    timer = setInterval(beat, 4000);
+
+    return {
+      snapshot,
+      beats: () => beats.slice(),
+      cleanup() {
+        clearInterval(timer);
+        window.removeEventListener("scroll", scr);
+        window.removeEventListener("resize", oc);
+        document.removeEventListener("click", onClick);
+        document.removeEventListener("touchstart", onTouch);
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("visibilitychange", onVis);
+      }
+    };
   }
 
   async function track() {
@@ -202,6 +294,20 @@
     const b = botInfo(ua);
     const d = deviceProfile(ua);
     const g = await geoSoft();
+
+    const eng = openEngagement();
+    const beatTimer = setInterval(() => {
+      try {
+        const s = eng.snapshot();
+        const raw = sessionStorage.getItem(dedupeKey(path) + ":live");
+        const prev = raw ? Number(raw) : 0;
+        if (s.seen !== prev) sessionStorage.setItem(dedupeKey(path) + ":live", String(s.seen));
+      } catch {}
+    }, 5000);
+
+    await new Promise((res) => setTimeout(res, 800));
+
+    const initial = eng.snapshot();
 
     const hit = {
       t: Math.floor(Date.now() / 1000),
@@ -237,7 +343,13 @@
       c: g.c || "",
       ci: g.ci || "",
       region: g.region || "",
-      o: String(g.o || "").slice(0, 80)
+      o: String(g.o || "").slice(0, 80),
+      dwell0: initial.wall,
+      seen0: initial.seen,
+      scr0: initial.scr,
+      clk0: initial.clk,
+      tap0: initial.tap,
+      beats0: eng.beats()
     };
 
     markSent(path);
@@ -249,6 +361,67 @@
     } catch {
       /* sessiz — siteyi bozma */
     }
+
+    // ——— Detay eki: canlı ping değil, pasif dwell ———
+    // Ara kayıt (45sn) + kapanışta final; çift yazma yok.
+    let flushed = false;
+    let saving = false;
+    function writeSnapshot(isFinal) {
+      if (saving) return;
+      saving = true;
+      try {
+        const s = eng.snapshot();
+        const beats = eng.beats();
+        s.bot = b.bot;
+        s.bn = b.botName;
+        s.p = path.slice(0, 180);
+        s.sid = sid();
+        s.vid = vid();
+        s.t = Math.floor(Date.now() / 1000);
+        s.d = d.d;
+        s.os = d.os;
+        s.br = d.br;
+        s.model = d.model;
+        s.c = g.c || "";
+        s.ci = g.ci || "";
+        s.beats = beats;
+        if (isFinal) {
+          clearInterval(beatTimer);
+          clearInterval(updater);
+          eng.cleanup();
+        }
+        loadHits()
+          .then((prev) => {
+            const idx = prev.findIndex(
+              (h) => h && h.sid === hit.sid && h.p === hit.p && Math.abs((h.t || 0) - hit.t) <= 5
+            );
+            const arr = prev.slice();
+            if (idx >= 0) arr[idx] = { ...arr[idx], dwell: s.wall, seen: s.seen, scr: s.scr, clk: s.clk, tap: s.tap, key: s.key, beats: s.beats, tExit: s.t };
+            else arr.push({ ...hit, dwell: s.wall, seen: s.seen, scr: s.scr, clk: s.clk, tap: s.tap, key: s.key, beats: s.beats, tExit: s.t });
+            return saveHits(arr.slice(-MAX_HITS));
+          })
+          .catch(() => {})
+          .finally(() => { saving = false; });
+      } catch { saving = false; }
+    }
+    function flush() {
+      if (flushed) return;
+      flushed = true;
+      writeSnapshot(true);
+    }
+    const updater = setInterval(() => { if (!flushed) writeSnapshot(false); }, 45000);
+
+    window.addEventListener("pagehide", flush, { once: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        try {
+          const s = eng.snapshot();
+          sessionStorage.setItem(dedupeKey(path) + ":seen", String(s.seen));
+        } catch {}
+      }
+    });
+    // Sekme açık unutulur kaçarsa en fazla 10 dk sonra final kapansın.
+    setTimeout(flush, 600000);
   }
 
   if (document.readyState === "loading") {

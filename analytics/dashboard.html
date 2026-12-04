@@ -263,6 +263,33 @@
       });
     }
 
+    function fmtDur(sec) {
+      const n = Number(sec);
+      if (!Number.isFinite(n) || n <= 0) return "—";
+      if (n < 60) return n + "sn";
+      const m = Math.floor(n / 60);
+      const s = Math.round(n % 60);
+      return s ? m + "dk " + s + "sn" : m + "dk";
+    }
+
+    function dwellVal(h) {
+      if (h.seen != null && Number.isFinite(Number(h.seen))) return Number(h.seen);
+      if (h.dwell != null && Number.isFinite(Number(h.dwell))) return Number(h.dwell);
+      if (h.seen0 != null && Number.isFinite(Number(h.seen0))) return Number(h.seen0);
+      return null;
+    }
+
+    function avg(items) {
+      const v = items.map(dwellVal).filter((x) => x != null);
+      if (!v.length) return null;
+      return Math.round(v.reduce((a, b) => a + b, 0) / v.length);
+    }
+
+    function maxN(items) {
+      const v = items.map(dwellVal).filter((x) => x != null);
+      return v.length ? Math.max(...v) : null;
+    }
+
     function render() {
       const hits = filtered();
       const humans = ALL.filter((h) => !h.bot);
@@ -272,6 +299,13 @@
       const tablets = ALL.filter((h) => !h.bot && h.d === "tablet");
       const uniq = new Set(ALL.filter((h) => !h.bot && h.vid).map((h) => h.vid));
 
+      const mean = avg(humans);
+      const peak = maxN(humans);
+      const bolum = humans.filter((h) => (h.p || "").includes("bolum12"));
+      const meanB = avg(bolum);
+      const deep = humans.filter((h) => Number(h.scr || 0) >= 80).length;
+      const s40 = humans.filter((h) => { const v = dwellVal(h); return v != null && v >= 40; }).length;
+
       document.getElementById("cards").innerHTML = [
         ["Toplam", ALL.length],
         ["İnsan", humans.length],
@@ -279,7 +313,12 @@
         ["Telefon", phones.length],
         ["PC", pcs.length],
         ["Tablet", tablets.length],
-        ["Tekil ziyaretçi", uniq.size || "—"]
+        ["Tekil ziyaretçi", uniq.size || "—"],
+        ["Ort. bakış (insan)", mean != null ? fmtDur(mean) : "—"],
+        ["En uzun (insan)", peak != null ? fmtDur(peak) : "—"],
+        ["Bölüm 12 ort.", meanB != null ? fmtDur(meanB) : "—"],
+        ["Derin scroll", deep || "—"],
+        ["40sn+ bakış", s40 || "—"]
       ]
         .map(([l, n]) => `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`)
         .join("");
@@ -301,6 +340,15 @@
           const model = h.model ? ` · ${escapeHtml(h.model)}` : "";
           const net = h.net ? ` · ${escapeHtml(h.net)}` : "";
           const view = h.vw ? `${h.vw}×${h.vh}` : "";
+          const dwell = dwellVal(h);
+          const scr = Number(h.scr || h.scr0 || 0);
+          const clk = Number(h.clk || h.clk0 || 0);
+          const tap = Number(h.tap || h.tap0 || 0);
+          const key = Number(h.key || 0);
+          const showEng = dwell != null || scr > 0 || clk > 0 || tap > 0;
+          const engHtml = showEng
+            ? `<div class="muted">bakış ${dwell != null ? fmtDur(dwell) : "—"} · scroll %${scr || 0} · tıklama ${clk + tap} · tuş ${key}</div>`
+            : "";
           return `<tr>
             <td>${escapeHtml(fmtTime(h.t))}</td>
             <td><span class="tag ${h.bot ? "bot" : "human"}">${h.bot ? escapeHtml(h.bn || "Bot") : "İnsan"}</span></td>
@@ -312,7 +360,7 @@
             <td>${escapeHtml(place)}${org}</td>
             <td><code>${escapeHtml(h.p || "/")}</code></td>
             <td class="muted">${escapeHtml(h.r || "—")}</td>
-            <td class="muted">sid ${escapeHtml((h.sid || "").slice(0, 8))}${h.vid ? "<br>vid " + escapeHtml(String(h.vid).slice(0, 8)) : ""}${h.touch != null ? "<br>touch " + (h.touch ? "evet" : "hayır") : ""}${h.tz ? "<br>" + escapeHtml(h.tz) : ""}</td>
+            <td class="muted">sid ${escapeHtml((h.sid || "").slice(0, 8))}${h.vid ? "<br>vid " + escapeHtml(String(h.vid).slice(0, 8)) : ""}${h.touch != null ? "<br>touch " + (h.touch ? "evet" : "hayır") : ""}${h.tz ? "<br>" + escapeHtml(h.tz) : ""}${engHtml}</td>
           </tr>`;
         })
         .join("");
