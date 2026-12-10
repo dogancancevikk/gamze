@@ -899,10 +899,6 @@
             <h2>✨ YENİ BÖLÜM VAR ✨</h2>
             <p class="whats-new-sub">Ana menüde seni bekliyor</p>
             <div class="whats-new-item">
-                <span class="whats-new-icon">🌧️</span>
-                <div><strong>Bölüm 13: Yağmur</strong>Oyun yok. Gece, yağmur, birkaç sahne. Ağırlık ve sessizlik.</div>
-            </div>
-            <div class="whats-new-item">
                 <span class="whats-new-icon">🛣️</span>
                 <div><strong>Bölüm 12: Yol</strong>Gece. Audim. Baloncuklar. Hâlâ orada.</div>
             </div>
@@ -974,7 +970,6 @@
             <div class="chapter-card unlocked chapter-rhythm" data-level="10"><span class="ch-num">BÖLÜM 10 💓</span>Kalp Atışı</div>
             <div class="chapter-card unlocked chapter-cats" data-level="11"><span class="ch-num">BÖLÜM 11 🐱</span>Joe & Medusa</div>
             <div class="chapter-card unlocked chapter-road" data-level="12"><span class="ch-num">BÖLÜM 12 🛣️</span>Yol</div>
-            <div class="chapter-card unlocked chapter-new chapter-rain" data-level="13"><span class="ch-new-badge">YENİ!</span><span class="ch-num">BÖLÜM 13 🌧️</span>Yağmur</div>
             <div class="chapter-card locked" data-level="7"><span class="ch-num">ÖZEL</span>Milyoner Quiz</div>
         </div>
 
@@ -994,7 +989,6 @@
             <button id="test-level10-btn" class="test-btn" style="border-color:#ff4081; color:#ff4081;">BÖLÜM 10 (KALP ATIŞI)</button>
             <button id="test-level11-btn" class="test-btn" style="border-color:#80cbc4; color:#80cbc4;">BÖLÜM 11 (JOE & MEDUSA)</button>
             <button id="test-level12-btn" class="test-btn" style="border-color:#ffb74d; color:#ffb74d;">BÖLÜM 12 (YOL)</button>
-            <button id="test-level13-btn" class="test-btn" style="border-color:#8ec5ff; color:#8ec5ff;">BÖLÜM 13 (YAĞMUR)</button>
             <button id="test-midnight-btn" class="test-btn" style="border-color:#ffcc80; color:#ffcc80;">GECE 00:00 SİMÜLASYONU</button>
         </div>
         </div>
@@ -1320,7 +1314,7 @@
         }
 
         const WhatsNewManager = {
-            key: 'gamze_whatsnew_v19',
+            key: 'gamze_whatsnew_v20',
             shouldShow() { return !localStorage.getItem(this.key); },
             markSeen() { localStorage.setItem(this.key, new Date().toISOString()); },
             show() { document.getElementById('whats-new-overlay').classList.add('open'); },
@@ -1356,7 +1350,7 @@
             document.querySelectorAll('.chapter-card').forEach(card => {
                 const lv = parseInt(card.dataset.level);
                 let unlocked = false;
-                if (lv === 1 || lv === 5 || lv === 8 || lv === 9 || lv === 10 || lv === 11 || lv === 12 || lv === 13) unlocked = true;
+                if (lv === 1 || lv === 5 || lv === 8 || lv === 9 || lv === 10 || lv === 11 || lv === 12) unlocked = true;
                 else if (lv === 6) unlocked = d.storyComplete || d.level6;
                 else if (lv === 7) unlocked = d.level1;
                 else if (lv === 4) unlocked = d.storyComplete || d.level4;
@@ -1501,7 +1495,6 @@
             else if (level === 10) startDialog(level10StartScenarios, startLevel10);
             else if (level === 11) startDialog(level11StartScenarios, startLevel11);
             else if (level === 12) window.location.href = 'bolum12.html';
-            else if (level === 13) window.location.href = 'bolum13.html?v=19';
         }
 
         // --- INIT ---
@@ -3590,10 +3583,6 @@
 
         document.getElementById('test-level12-btn').addEventListener('click', function() {
             window.location.href = 'bolum12.html';
-        });
-
-        document.getElementById('test-level13-btn').addEventListener('click', function() {
-            window.location.href = 'bolum13.html?v=19';
         });
 
         document.querySelectorAll('.lvl8-choice-btn').forEach(btn => {
