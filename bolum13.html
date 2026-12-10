@@ -313,31 +313,40 @@
     .notify .ntime { margin-left: auto; font-size: 11px; color: rgba(255,255,255,0.4); align-self: flex-start; }
 
     #dialogue {
-      position: absolute; z-index: 20;
-      left: 50%; top: 42%;
+      position: absolute; z-index: 24;
+      left: 50%; top: 38%;
+      transform: translate(-50%, -50%);
       width: min(720px, calc(100% - 28px));
-      max-height: calc(100dvh - 170px - var(--safe-t) - var(--safe-b));
+      max-height: none;
+      overflow: visible;
       pointer-events: none;
-      will-change: transform;
     }
     .line-wrap {
-      opacity: 0; will-change: transform, opacity, filter;
-      text-align: center; padding: 8px 4px;
+      opacity: 0;
+      text-align: center;
+      padding: 14px 16px;
+      margin: 0 auto;
+      max-width: 34rem;
+      border-radius: 12px;
+      background: rgba(4, 8, 14, 0.55);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .main-line {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic; font-weight: 500;
-      font-size: clamp(1.4rem, 5vw, 2.1rem);
-      line-height: 1.35; color: var(--ink);
-      text-shadow: 0 2px 28px rgba(0,0,0,0.75);
+      font-style: italic; font-weight: 600;
+      font-size: clamp(1.45rem, 5.2vw, 2.15rem);
+      line-height: 1.35; color: #fff;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.85), 0 0 1px rgba(0,0,0,0.9);
     }
     .main-line .word {
-      display: inline-block; opacity: 0; transform: translateY(12px); margin-right: 0.28em;
+      display: inline-block; opacity: 0; transform: translateY(10px); margin-right: 0.28em;
     }
     .main-line .word:last-child { margin-right: 0; }
     .sub-line {
-      margin-top: 16px; font-family: Manrope, sans-serif; font-weight: 500;
-      font-size: clamp(0.95rem, 3.2vw, 1.1rem); line-height: 1.55; color: var(--muted); opacity: 0;
+      margin-top: 14px; font-family: Manrope, sans-serif; font-weight: 500;
+      font-size: clamp(0.95rem, 3.2vw, 1.1rem); line-height: 1.55; color: #c5cddb; opacity: 0;
     }
 
     /* Phone chrome */
@@ -516,21 +525,40 @@
 
     @media (max-width: 480px) {
       .hud-btn, .hud-chip { min-height: 40px; padding: 0 12px; font-size: 11px; }
-      #dialogue { top: 40%; width: calc(100% - 18px); }
-      .main-line { font-size: clamp(1.22rem, 6vw, 1.65rem); }
+      #dialogue {
+        top: 36%;
+        width: calc(100% - 20px);
+        transform: translate(-50%, -50%);
+      }
+      .line-wrap {
+        padding: 16px 14px;
+        background: rgba(3, 6, 12, 0.72);
+      }
+      .main-line {
+        font-size: clamp(1.35rem, 6.4vw, 1.75rem);
+        font-weight: 650;
+      }
+      .title-card { top: 34%; z-index: 25; }
+      .title-card h2 { font-size: clamp(2.6rem, 14vw, 3.6rem); }
       .phone-wrap { width: min(100%, 320px); }
-      .notify { width: calc(100vw - 20px); top: calc(64px + var(--safe-t)); }
+      .notify { width: calc(100vw - 20px); top: calc(64px + var(--safe-t)); z-index: 27; }
       .tap-hint { min-height: 50px; letter-spacing: 0.1em; bottom: calc(12px + var(--safe-b)); }
       .progress { bottom: calc(86px + var(--safe-b)); }
+      .vignette { opacity: 0.45; }
+      .vignette.peak { opacity: 0.62; }
+      #glass { opacity: 0.28; }
+      .storm-veil { opacity: 0.35; }
+      .storm-veil.on { opacity: 0.55; }
     }
     @media (max-height: 520px) and (orientation: landscape) {
-      #dialogue { top: 48%; }
+      #dialogue { top: 42%; transform: translate(-50%, -50%); }
       .wa-body { min-height: 120px; }
       .phone { border-radius: 18px; padding: 6px; }
       .phone-notch { height: 10px; margin-bottom: 6px; }
       .notify { top: calc(52px + var(--safe-t)); }
       .tap-hint { min-height: 40px; }
       .mist { opacity: 0.35; }
+      .line-wrap { padding: 10px 12px; }
     }
     @media (min-width: 900px) {
       #dialogue { width: min(780px, calc(100% - 48px)); }
@@ -552,7 +580,7 @@
     </div>
   </div>
 
-  <audio id="bgm" src="yagmur-music.mp3?v=midnight6" preload="auto" playsinline loop></audio>
+  <audio id="bgm" src="yagmur-music.mp3?v=midnight8" preload="auto" playsinline loop></audio>
 
   <div id="stage">
     <div class="wash" id="wash"></div>
@@ -865,14 +893,8 @@
         duration: 0.55, ease: 'power2.out'
       });
       if (camTween) camTween.kill();
-      gsap.set('#dialogue', { xPercent: -50, yPercent: -50 });
-      camTween = gsap.to('#dialogue', {
-        x: (Math.random() * 18 - 9),
-        y: (Math.random() * 12 - 6),
-        duration: 5.2,
-        ease: 'sine.inOut'
-      });
-      // Hafif müzik nabzı: peak sahnelerde biraz daha yüksek
+      // Mobilde transform kayması yazıyı kaçırıyordu — sadece hafif CSS konum, GSAP x/y yok
+      gsap.set('#dialogue', { clearProps: 'x,y,xPercent,yPercent' });
       try {
         gsap.to(music, {
           volume: scene.peak ? 0.92 : scene.deep ? 0.8 : 0.72,
@@ -912,11 +934,12 @@
 
     function hideAllOverlays() {
       wrap.style.display = 'none';
+      gsap.set(wrap, { opacity: 0, y: 0, clearProps: 'filter' });
       phoneWrap.classList.remove('show');
       titleCard.style.display = 'none';
-      gsap.set(titleCard, { opacity: 0, y: 12 });
+      gsap.set(titleCard, { opacity: 0, y: 12, clearProps: 'filter' });
       gsap.set(notify, { opacity: 0, y: -120 });
-      gsap.set(phoneWrap, { opacity: 0, y: 24, scale: 0.94, filter: 'blur(8px)' });
+      gsap.set(phoneWrap, { opacity: 0, y: 24, scale: 0.94, clearProps: 'filter' });
       gsap.set('#wa-body [data-bubble]', { opacity: 0, y: 10, scale: 0.96 });
       waTyping.classList.remove('show');
       gsap.set(waTyping, { opacity: 0 });
@@ -925,6 +948,7 @@
     function showTitle(animate) {
       hideAllOverlays();
       titleCard.style.display = 'block';
+      gsap.set(titleCard, { clearProps: 'filter' });
       if (!animate) {
         gsap.set(titleCard, { opacity: 1, y: 0, scale: 1 });
         locked = false;
@@ -932,13 +956,18 @@
       }
       locked = true;
       if (sceneTween) sceneTween.kill();
-      sceneTween = gsap.timeline({ onComplete: function () { locked = false; } })
-        .fromTo(titleCard, { opacity: 0, y: 20, scale: 0.96 }, {
-          opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'power3.out'
+      sceneTween = gsap.timeline({
+        onComplete: function () {
+          gsap.set(titleCard, { opacity: 1, y: 0, scale: 1 });
+          locked = false;
+        }
+      })
+        .fromTo(titleCard, { opacity: 0, y: 16, scale: 0.97 }, {
+          opacity: 1, y: 0, scale: 1, duration: 0.75, ease: 'power3.out'
         })
         .fromTo(titleCard.querySelector('.line'), { scaleX: 0 }, {
-          scaleX: 1, duration: 0.55, ease: 'power2.out'
-        }, '-=0.35');
+          scaleX: 1, duration: 0.5, ease: 'power2.out'
+        }, '-=0.3');
     }
 
     function showNotify(animate) {
@@ -975,8 +1004,9 @@
       gsap.set(waTyping, { opacity: 0 });
       sceneTween = gsap.timeline({ onComplete: function () { locked = false; } })
         .to(notify, { opacity: 0, y: -40, duration: 0.3, ease: 'power2.in' })
-        .fromTo(phoneWrap, { opacity: 0, y: 28, scale: 0.9, filter: 'blur(10px)' }, {
-          opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out'
+        .fromTo(phoneWrap, { opacity: 0, y: 28, scale: 0.92 }, {
+          opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out',
+          onComplete: function () { gsap.set(phoneWrap, { clearProps: 'filter' }); }
         })
         .to(phone, { y: -4, duration: 0.08, yoyo: true, repeat: 3, ease: 'none' }, '-=0.35')
         .to(waTyping, { opacity: 1, duration: 0.25 })
@@ -1023,35 +1053,42 @@
 
     function showText(scene, animate) {
       hideAllOverlays();
-      wrap.style.display = '';
+      wrap.style.display = 'block';
       titleCard.style.display = 'none';
-      subLine.textContent = scene.sub || '';
+      gsap.set(wrap, { clearProps: 'filter' });
       if (sceneTween) sceneTween.kill();
 
+      subLine.textContent = scene.sub || '';
+      const words = buildWords(scene.main || '');
+
       if (!animate) {
-        const words = buildWords(scene.main);
         gsap.set(words, { opacity: 1, y: 0 });
-        gsap.set(subLine, { opacity: scene.sub ? 1 : 0 });
-        gsap.set(wrap, { opacity: 1, y: 0, filter: 'blur(0px)' });
+        gsap.set(subLine, { opacity: scene.sub ? 1 : 0, y: 0 });
+        gsap.set(wrap, { opacity: 1, y: 0 });
         return;
       }
 
       locked = true;
-      sceneTween = gsap.timeline({ onComplete: function () { locked = false; } })
-        .to(wrap, { opacity: 0, y: 12, filter: 'blur(4px)', duration: 0.26, ease: 'power2.in' })
-        .add(function () {
-          subLine.textContent = scene.sub || '';
-          buildWords(scene.main);
-          gsap.set(subLine, { opacity: 0, y: 8 });
-        })
-        .set(wrap, { opacity: 1, y: 0, filter: 'blur(0px)' })
-        .fromTo('#main-line .word',
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.42, stagger: 0.055, ease: 'power3.out' }
-        )
-        .to(subLine, {
-          opacity: scene.sub ? 1 : 0, y: 0, duration: 0.4, ease: 'power2.out'
-        }, '-=0.1');
+      gsap.set(words, { opacity: 0, y: 10 });
+      gsap.set(subLine, { opacity: 0, y: 6 });
+      sceneTween = gsap.timeline({
+        onComplete: function () {
+          // Safari bazen animasyon sonrası kelimeyi 0'da bırakıyor — kilitle
+          gsap.set(words, { opacity: 1, y: 0 });
+          gsap.set(wrap, { opacity: 1, y: 0 });
+          if (scene.sub) gsap.set(subLine, { opacity: 1, y: 0 });
+          locked = false;
+        }
+      })
+        .set(wrap, { opacity: 1, y: 0 })
+        .to(words, {
+          opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power3.out'
+        });
+      if (scene.sub) {
+        sceneTween.to(subLine, {
+          opacity: 1, y: 0, duration: 0.35, ease: 'power2.out'
+        }, '-=0.12');
+      }
     }
 
     function showScene(i, animate) {
