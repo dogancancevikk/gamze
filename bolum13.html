@@ -6,7 +6,7 @@
   <title>Bölüm 13 — Yağmur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <style>
     :root {
@@ -16,6 +16,9 @@
       --rain: #8ec5ff;
       --line: rgba(255,255,255,0.1);
       --glass: rgba(8,10,16,0.55);
+      --wa: #25D366;
+      --wa-bubble: #202c33;
+      --wa-text: #e9edef;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
       --safe-l: env(safe-area-inset-left, 0px);
@@ -41,6 +44,7 @@
       background:
         radial-gradient(ellipse 70% 45% at 50% 0%, rgba(60,90,140,0.28), transparent 58%),
         linear-gradient(180deg, #0b1018, #06080f 72%);
+      transition: opacity .5s ease;
     }
     #boot .card {
       width: min(460px, 100%);
@@ -50,6 +54,11 @@
       background: rgba(255,255,255,0.03);
       border: 1px solid var(--line);
       box-shadow: 0 40px 100px rgba(0,0,0,0.45);
+      animation: bootIn 0.85s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes bootIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: none; }
     }
     #boot .eyebrow {
       font-size: 11px;
@@ -82,12 +91,13 @@
       font-family: Manrope, sans-serif;
       font-size: 13px; font-weight: 700;
       letter-spacing: 0.22em; text-transform: uppercase;
-      transition: background .25s ease, border-color .25s ease, transform .2s ease;
+      transition: background .25s ease, border-color .25s ease, transform .2s ease, box-shadow .25s;
     }
     #start-btn:hover {
       background: rgba(255,255,255,0.08);
       border-color: rgba(255,255,255,0.5);
       transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(142,197,255,0.18);
     }
     #boot .menu-link {
       display: inline-flex;
@@ -126,9 +136,7 @@
       overflow: hidden;
     }
     #boot-loader .bar > span {
-      display: block;
-      height: 100%;
-      width: 40%;
+      display: block; height: 100%; width: 40%;
       background: rgba(142,197,255,0.85);
       animation: loadSlide 0.9s ease-in-out infinite;
     }
@@ -145,26 +153,44 @@
     }
     #stage.on { opacity: 1; pointer-events: auto; }
 
-    #rain {
+    #rain, #splash {
       position: absolute; inset: 0; z-index: 2;
-      width: 100%; height: 100%;
-      display: block;
+      width: 100%; height: 100%; display: block;
     }
+    #splash { z-index: 3; pointer-events: none; }
     .wash {
       position: absolute; inset: 0; z-index: 1;
       background:
         radial-gradient(ellipse 80% 50% at 50% 110%, rgba(30,50,80,0.55), transparent 55%),
         linear-gradient(180deg, #0a0e16 0%, #070a12 45%, #05070c 100%);
+      transition: filter 1s ease;
     }
+    .wash.deep { filter: brightness(0.7) saturate(1.2); }
+    .wash.peak { filter: brightness(0.52) saturate(1.3); }
+    .flash {
+      position: absolute; inset: 0; z-index: 6;
+      background: rgba(200,220,255,0.5);
+      opacity: 0; pointer-events: none; mix-blend-mode: screen;
+    }
+    .vignette {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background: radial-gradient(ellipse 70% 65% at 50% 45%, transparent 35%, rgba(0,0,0,0.55) 100%);
+      opacity: 0.65; transition: opacity 1s ease;
+    }
+    .vignette.peak { opacity: 0.88; }
     .road-glow {
       position: absolute; z-index: 3;
-      left: 50%; bottom: 18%;
+      left: 50%; bottom: 16%;
       transform: translateX(-50%);
-      width: min(70vw, 420px);
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(142,197,255,0.35), transparent);
-      box-shadow: 0 0 40px rgba(100,150,220,0.25);
-      opacity: 0.5;
+      width: min(78vw, 480px);
+      height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(142,197,255,0.45), transparent);
+      box-shadow: 0 0 28px rgba(100,150,220,0.35), 0 0 70px rgba(80,130,200,0.18);
+      animation: roadPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes roadPulse {
+      0%, 100% { opacity: 0.32; transform: translateX(-50%) scaleX(0.92); }
+      50% { opacity: 0.7; transform: translateX(-50%) scaleX(1.05); }
     }
     .grain {
       position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0.07;
@@ -201,36 +227,50 @@
     }
     @keyframes blinkDot { 50% { opacity: 0.25; } }
 
+    .progress {
+      position: absolute; z-index: 28;
+      left: 50%; bottom: calc(58px + var(--safe-b));
+      transform: translateX(-50%);
+      width: min(220px, 46vw);
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden; border-radius: 2px; opacity: 0;
+    }
+    .progress > i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, rgba(142,197,255,0.3), rgba(142,197,255,0.95));
+      box-shadow: 0 0 12px rgba(142,197,255,0.45);
+    }
+
     #dialogue {
       position: absolute; z-index: 20;
-      left: 50%; top: 46%;
+      left: 50%; top: 44%;
       transform: translate(-50%, -50%);
-      width: min(680px, calc(100% - 36px));
+      width: min(720px, calc(100% - 36px));
       pointer-events: none;
     }
     .line-wrap {
       opacity: 0;
-      will-change: transform, opacity;
+      will-change: transform, opacity, filter;
       text-align: center;
       padding: 8px 4px;
-    }
-    .eyebrow-scene {
-      font-size: 10px;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: rgba(142,197,255,0.75);
-      font-weight: 700;
-      margin-bottom: 14px;
     }
     .main-line {
       font-family: "Cormorant Garamond", Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: clamp(1.45rem, 5.2vw, 2.15rem);
+      font-size: clamp(1.4rem, 5vw, 2.05rem);
       line-height: 1.35;
       color: var(--ink);
       text-shadow: 0 2px 28px rgba(0,0,0,0.75);
     }
+    .main-line .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(12px);
+      margin-right: 0.28em;
+    }
+    .main-line .word:last-child { margin-right: 0; }
     .sub-line {
       margin-top: 16px;
       font-family: Manrope, sans-serif;
@@ -238,12 +278,93 @@
       font-size: clamp(0.95rem, 3.2vw, 1.1rem);
       line-height: 1.55;
       color: var(--muted);
+      opacity: 0;
+    }
+
+    /* WhatsApp sohbet aynası */
+    .wa-panel {
+      display: none;
+      width: min(380px, 100%);
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      filter: blur(6px);
+    }
+    .wa-panel.show { display: block; }
+    .wa-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(17, 27, 33, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      backdrop-filter: blur(12px);
+    }
+    .wa-icon {
+      width: 34px; height: 34px; flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--wa);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(37,211,102,0.35);
+    }
+    .wa-icon svg { width: 20px; height: 20px; fill: #fff; }
+    .wa-head-meta { min-width: 0; text-align: left; }
+    .wa-head-meta strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e9edef;
       letter-spacing: 0.01em;
+    }
+    .wa-head-meta span {
+      font-size: 11px;
+      color: rgba(233,237,239,0.55);
+      font-weight: 500;
+    }
+    .wa-body {
+      background:
+        linear-gradient(180deg, rgba(11,20,26,0.92), rgba(8,14,18,0.95));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 16px 14px 18px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .wa-bubble {
+      max-width: 92%;
+      background: var(--wa-bubble);
+      color: var(--wa-text);
+      font-family: Manrope, system-ui, sans-serif;
+      font-size: clamp(0.98rem, 3.4vw, 1.12rem);
+      font-weight: 600;
+      line-height: 1.45;
+      padding: 10px 12px 8px;
+      border-radius: 8px 8px 8px 2px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      text-align: left;
+      position: relative;
+    }
+    .wa-bubble .time {
+      display: block;
+      text-align: right;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(233,237,239,0.45);
+      letter-spacing: 0.04em;
     }
 
     .tap-hint {
       position: absolute; z-index: 25;
-      left: 50%; bottom: calc(28px + var(--safe-b));
+      left: 50%; bottom: calc(22px + var(--safe-b));
       transform: translateX(-50%);
       font-size: 11px;
       letter-spacing: 0.28em;
@@ -252,6 +373,11 @@
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
+      animation: hintPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.7; }
     }
 
     #end-card {
@@ -259,7 +385,7 @@
       display: none; place-items: center;
       padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));
       background: rgba(4,6,10,0.72);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
     #end-card.show { display: grid; }
     #end-card .inner {
@@ -268,6 +394,8 @@
       padding: 36px 24px;
       border: 1px solid var(--line);
       background: rgba(255,255,255,0.03);
+      opacity: 0;
+      transform: translateY(16px);
     }
     #end-card h2 {
       font-family: "Cormorant Garamond", Georgia, serif;
@@ -310,27 +438,50 @@
     </div>
   </div>
 
-  <audio id="bgm" src="yagmur-music.mp3?v=midnight1" preload="auto" playsinline loop></audio>
+  <audio id="bgm" src="yagmur-music.mp3?v=midnight3" preload="auto" playsinline loop></audio>
 
   <div id="stage">
-    <div class="wash"></div>
+    <div class="wash" id="wash"></div>
     <canvas id="rain"></canvas>
+    <canvas id="splash"></canvas>
     <div class="road-glow"></div>
     <div class="grain"></div>
+    <div class="vignette" id="vignette"></div>
+    <div class="flash" id="flash"></div>
 
     <div class="hud">
-      <a class="hud-btn" href="index.html">Menü</a>
-      <div class="hud-chip"><span class="dot"></span><span id="scene-chip">01 / 06</span></div>
+      <a class="hud-btn" href="index.html" id="menu-link">Menü</a>
+      <div class="hud-chip"><span class="dot"></span><span id="scene-chip">01 / 07</span></div>
     </div>
 
     <div id="dialogue">
       <div class="line-wrap" id="line-wrap">
-        <div class="eyebrow-scene" id="eyebrow"></div>
         <div class="main-line" id="main-line"></div>
         <div class="sub-line" id="sub-line"></div>
       </div>
+
+      <div class="wa-panel" id="wa-panel">
+        <div class="wa-head">
+          <div class="wa-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+          </div>
+          <div class="wa-head-meta">
+            <strong>WhatsApp</strong>
+            <span>Gamze</span>
+          </div>
+        </div>
+        <div class="wa-body" id="wa-body">
+          <div class="wa-bubble" data-bubble>Seni aldatmadım<span class="time">22:54</span></div>
+          <div class="wa-bubble" data-bubble>İhanet etmedim<span class="time">22:54</span></div>
+          <div class="wa-bubble" data-bubble>Ayrıydık<span class="time">22:55</span></div>
+          <div class="wa-bubble" data-bubble>Bitirdik<span class="time">22:55</span></div>
+        </div>
+      </div>
     </div>
 
+    <div class="progress" id="progress"><i id="progress-fill"></i></div>
     <div class="tap-hint" id="tap-hint">dokun · devam</div>
 
     <div id="end-card">
@@ -343,43 +494,58 @@
   </div>
 
   <script>
-    // yagmur-music.mp3 = rap/beats “Midnight in Istanbul” — gece / şehir / ağır nefes
+    // Kilit sahne: G'nin WP kalkanı — birebir aynalama (suç itirafı / D haksızlaştırma YOK)
     const scenes = [
       {
-        chip: '01 / 06',
-        eye: '',
+        chip: '01 / 07',
+        kind: 'text',
         main: 'Dışarıda yağmur yağıyor.',
-        sub: 'Cam buğulanmış, şehir sessiz.'
+        sub: 'Cam ıslak. Şehir sessiz.',
+        rain: 1
       },
       {
-        chip: '02 / 06',
-        eye: '',
-        main: 'İçim ağır bugün.',
-        sub: 'Anlatacak bir şey yok, öyle işte.'
+        chip: '02 / 07',
+        kind: 'text',
+        main: 'Bugün içim ağır.',
+        sub: 'Uzun uzun anlatacak bir şey yok.',
+        rain: 1.15
       },
       {
-        chip: '03 / 06',
-        eye: '',
-        main: 'Yoldayım.',
-        sub: 'Farlar ıslak asfaltta uzuyor.'
+        chip: '03 / 07',
+        kind: 'text',
+        main: 'Telefonda bir mesaj var.',
+        sub: 'Aynen o haliyle.',
+        rain: 1.35,
+        deep: true
       },
       {
-        chip: '04 / 06',
-        eye: '',
-        main: 'Biraz durup nefes alıyorum.',
-        sub: 'Acelem yok.'
+        chip: '04 / 07',
+        kind: 'wa',
+        rain: 1.85,
+        peak: true,
+        flash: true
       },
       {
-        chip: '05 / 06',
-        eye: '',
-        main: 'Bugün gerçekten zor geçti.',
-        sub: 'Bunu söylemek bile yetiyor.'
+        chip: '05 / 07',
+        kind: 'text',
+        main: 'Bu cümle orada duruyor.',
+        sub: 'Üstüne bir şey eklemiyorum.',
+        rain: 1.35,
+        deep: true
       },
       {
-        chip: '06 / 06',
-        eye: '',
-        main: 'Yine de idare ediyorum.',
-        sub: 'Yarın başka bir gün.'
+        chip: '06 / 07',
+        kind: 'text',
+        main: 'Sadece görüyorum.',
+        sub: 'Bu kadar.',
+        rain: 1.15
+      },
+      {
+        chip: '07 / 07',
+        kind: 'text',
+        main: 'Yağmur devam ediyor.',
+        sub: 'Ben de buradayım.',
+        rain: 1
       }
     ];
 
@@ -389,21 +555,31 @@
     const bootLoader = document.getElementById('boot-loader');
     const audioWarn = document.getElementById('audio-warn');
     const wrap = document.getElementById('line-wrap');
-    const eyebrow = document.getElementById('eyebrow');
     const mainLine = document.getElementById('main-line');
     const subLine = document.getElementById('sub-line');
     const chip = document.getElementById('scene-chip');
     const hint = document.getElementById('tap-hint');
     const endCard = document.getElementById('end-card');
+    const wash = document.getElementById('wash');
+    const vignette = document.getElementById('vignette');
+    const flash = document.getElementById('flash');
+    const progress = document.getElementById('progress');
+    const progressFill = document.getElementById('progress-fill');
+    const waPanel = document.getElementById('wa-panel');
     const music = document.getElementById('bgm');
     const canvas = document.getElementById('rain');
+    const splash = document.getElementById('splash');
     const ctx = canvas.getContext('2d');
+    const sctx = splash.getContext('2d');
 
     let idx = 0;
     let locked = false;
     let starting = false;
     let rainRunning = false;
+    let rainMult = 1;
     let drops = [];
+    let ripples = [];
+    let sceneTween = null;
 
     function setLoading(on) {
       boot.classList.toggle('loading', !!on);
@@ -412,10 +588,7 @@
     }
 
     function stopMusic() {
-      try {
-        music.pause();
-        music.currentTime = 0;
-      } catch (e) {}
+      try { music.pause(); music.currentTime = 0; } catch (e) {}
     }
 
     function startMusicInGesture() {
@@ -430,65 +603,226 @@
         if (p && typeof p.then === 'function') {
           p.then(function () { resolve(true); }).catch(function () {
             try {
-              music.muted = false;
               music.play().then(function () { resolve(true); }).catch(function () { resolve(false); });
             } catch (err) { resolve(false); }
           });
-        } else {
-          resolve(!music.paused);
-        }
+        } else resolve(!music.paused);
       });
     }
 
     function sizeCanvas() {
-      canvas.width = window.innerWidth * devicePixelRatio;
-      canvas.height = window.innerHeight * devicePixelRatio;
-      canvas.style.width = window.innerWidth + 'px';
-      canvas.style.height = window.innerHeight + 'px';
-      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-      const n = Math.floor((window.innerWidth * window.innerHeight) / 9000);
-      drops = Array.from({ length: Math.max(40, Math.min(120, n)) }, () => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        len: 10 + Math.random() * 18,
-        speed: 4 + Math.random() * 7,
-        alpha: 0.15 + Math.random() * 0.35
-      }));
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      [canvas, splash].forEach(function (c) {
+        c.width = window.innerWidth * dpr;
+        c.height = window.innerHeight * dpr;
+        c.style.width = window.innerWidth + 'px';
+        c.style.height = window.innerHeight + 'px';
+      });
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.floor((window.innerWidth * window.innerHeight) / 7000);
+      drops = Array.from({ length: Math.max(55, Math.min(160, n)) }, function () {
+        return {
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          len: 12 + Math.random() * 22,
+          speed: 5 + Math.random() * 8,
+          alpha: 0.18 + Math.random() * 0.4,
+          thick: 1 + Math.random() * 1.2
+        };
+      });
+    }
+
+    function spawnRipple(x, y) {
+      ripples.push({ x: x, y: y, r: 1, alpha: 0.35 + Math.random() * 0.25 });
+      if (ripples.length > 40) ripples.shift();
     }
 
     function drawRain() {
       if (!rainRunning) return;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      ctx.strokeStyle = 'rgba(180,210,255,0.55)';
-      ctx.lineWidth = 1.2;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+      sctx.clearRect(0, 0, w, h);
       for (const d of drops) {
         ctx.globalAlpha = d.alpha;
+        ctx.strokeStyle = 'rgba(180,210,255,0.7)';
+        ctx.lineWidth = d.thick;
         ctx.beginPath();
         ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x - 1.2, d.y + d.len);
+        ctx.lineTo(d.x - 1.6, d.y + d.len);
         ctx.stroke();
-        d.y += d.speed;
-        d.x -= 0.35;
-        if (d.y > window.innerHeight + 20) {
+        d.y += d.speed * rainMult;
+        d.x -= 0.45 * rainMult;
+        if (d.y > h + 20) {
           d.y = -20;
-          d.x = Math.random() * window.innerWidth;
+          d.x = Math.random() * w;
+          if (Math.random() < 0.55 * rainMult) {
+            spawnRipple(Math.random() * w, h * (0.72 + Math.random() * 0.22));
+          }
         }
       }
       ctx.globalAlpha = 1;
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        sctx.beginPath();
+        sctx.strokeStyle = 'rgba(170,200,255,' + r.alpha + ')';
+        sctx.lineWidth = 1.2;
+        sctx.ellipse(r.x, r.y, r.r * 1.8, r.r * 0.55, 0, 0, Math.PI * 2);
+        sctx.stroke();
+        r.r += 0.55 + rainMult * 0.25;
+        r.alpha *= 0.94;
+        if (r.alpha < 0.03) ripples.splice(i, 1);
+      }
       requestAnimationFrame(drawRain);
     }
 
+    function doFlash() {
+      gsap.fromTo(flash, { opacity: 0.5 }, { opacity: 0, duration: 0.55, ease: 'power2.out' });
+      gsap.fromTo(flash, { opacity: 0 }, {
+        opacity: 0.2, duration: 0.08, delay: 0.18, yoyo: true, repeat: 1, ease: 'none'
+      });
+    }
+
+    function setAtmosphere(scene) {
+      rainMult = scene.rain || 1;
+      wash.classList.toggle('deep', !!scene.deep && !scene.peak);
+      wash.classList.toggle('peak', !!scene.peak);
+      vignette.classList.toggle('peak', !!scene.peak);
+      if (scene.flash) doFlash();
+      gsap.to(progressFill, {
+        width: (((idx + 1) / scenes.length) * 100) + '%',
+        duration: 0.55,
+        ease: 'power2.out'
+      });
+    }
+
+    function buildWords(text) {
+      mainLine.innerHTML = '';
+      text.split(/\s+/).forEach(function (w) {
+        const span = document.createElement('span');
+        span.className = 'word';
+        span.textContent = w;
+        mainLine.appendChild(span);
+      });
+      return mainLine.querySelectorAll('.word');
+    }
+
+    function hideWa() {
+      waPanel.classList.remove('show');
+      gsap.set(waPanel, { opacity: 0, y: 18, scale: 0.96, filter: 'blur(6px)' });
+      gsap.set('#wa-body [data-bubble]', { opacity: 0, y: 10, scale: 0.96 });
+    }
+
+    function showWa(animate) {
+      wrap.style.display = 'none';
+      waPanel.classList.add('show');
+      const bubbles = waPanel.querySelectorAll('[data-bubble]');
+      if (!animate) {
+        gsap.set(waPanel, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' });
+        gsap.set(bubbles, { opacity: 1, y: 0, scale: 1 });
+        locked = false;
+        return;
+      }
+      locked = true;
+      if (sceneTween) sceneTween.kill();
+      sceneTween = gsap.timeline({
+        onComplete: function () { locked = false; }
+      })
+        .to(waPanel, {
+          opacity: 1, y: 0, scale: 1, filter: 'blur(0px)',
+          duration: 0.55, ease: 'power3.out'
+        })
+        .to(bubbles, {
+          opacity: 1, y: 0, scale: 1,
+          duration: 0.42,
+          stagger: 0.28,
+          ease: 'power3.out'
+        }, '-=0.15');
+    }
+
+    function showText(scene, animate) {
+      hideWa();
+      wrap.style.display = '';
+      subLine.textContent = scene.sub || '';
+      if (sceneTween) sceneTween.kill();
+
+      if (!animate) {
+        const words = buildWords(scene.main);
+        gsap.set(words, { opacity: 1, y: 0 });
+        gsap.set(subLine, { opacity: scene.sub ? 1 : 0 });
+        gsap.set(wrap, { opacity: 1, y: 0, filter: 'blur(0px)' });
+        return;
+      }
+
+      locked = true;
+      sceneTween = gsap.timeline({
+        onComplete: function () { locked = false; }
+      })
+        .to(wrap, { opacity: 0, y: 12, filter: 'blur(4px)', duration: 0.26, ease: 'power2.in' })
+        .add(function () {
+          subLine.textContent = scene.sub || '';
+          buildWords(scene.main);
+          gsap.set(subLine, { opacity: 0, y: 8 });
+        })
+        .set(wrap, { opacity: 1, y: 0, filter: 'blur(0px)' })
+        .fromTo('#main-line .word',
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power3.out' }
+        )
+        .to(subLine, {
+          opacity: scene.sub ? 1 : 0,
+          y: 0,
+          duration: 0.38,
+          ease: 'power2.out'
+        }, '-=0.1');
+    }
+
+    function showScene(i, animate) {
+      const s = scenes[i];
+      chip.textContent = s.chip;
+      setAtmosphere(s);
+      if (s.kind === 'wa') {
+        if (animate) {
+          locked = true;
+          if (sceneTween) sceneTween.kill();
+          sceneTween = gsap.timeline({
+            onComplete: function () { showWa(true); }
+          }).to(wrap, {
+            opacity: 0, y: 10, filter: 'blur(4px)', duration: 0.28, ease: 'power2.in',
+            onComplete: function () { wrap.style.display = 'none'; }
+          });
+        } else {
+          showWa(false);
+        }
+        return;
+      }
+      showText(s, animate);
+    }
+
     function openStage() {
-      boot.style.display = 'none';
-      boot.style.visibility = 'hidden';
-      boot.style.pointerEvents = 'none';
-      stage.classList.add('on');
-      sizeCanvas();
-      rainRunning = true;
-      drawRain();
-      showScene(0, false);
-      gsap.fromTo(wrap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6 });
-      gsap.to(hint, { opacity: 1, duration: 0.8, delay: 0.8 });
+      gsap.to(boot, {
+        opacity: 0,
+        duration: 0.45,
+        onComplete: function () {
+          boot.style.display = 'none';
+          boot.style.pointerEvents = 'none';
+          stage.classList.add('on');
+          sizeCanvas();
+          rainRunning = true;
+          drawRain();
+          gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+          gsap.to(progress, { opacity: 1, duration: 0.6, delay: 0.3 });
+          gsap.to(hint, { opacity: 1, duration: 0.8, delay: 1.1 });
+          showScene(0, false);
+          gsap.fromTo(wrap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, delay: 0.12 });
+          buildWords(scenes[0].main);
+          gsap.fromTo('#main-line .word', { opacity: 0, y: 12 }, {
+            opacity: 1, y: 0, duration: 0.42, stagger: 0.05, delay: 0.2, ease: 'power3.out'
+          });
+          gsap.to(subLine, { opacity: 1, duration: 0.4, delay: 0.65 });
+        }
+      });
     }
 
     function startRain() {
@@ -496,110 +830,79 @@
       audioWarn.classList.remove('show');
       starting = true;
       setLoading(true);
-
       try {
         music.pause();
         music.currentTime = 0;
         music.muted = false;
         music.volume = 0.85;
       } catch (e) {}
-
       const playP = music.play();
-
       function go(ok) {
         setLoading(false);
         starting = false;
-        if (!ok) {
-          audioWarn.classList.add('show');
-          return;
-        }
+        if (!ok) { audioWarn.classList.add('show'); return; }
         openStage();
       }
-
       function waitAudible(timeoutMs) {
         const t0 = Date.now();
         (function tick() {
-          if (!music.paused && (music.currentTime > 0.02 || music.readyState >= 3)) {
-            return go(true);
-          }
+          if (!music.paused && (music.currentTime > 0.02 || music.readyState >= 3)) return go(true);
           if (Date.now() - t0 > timeoutMs) return go(!music.paused);
           setTimeout(tick, 40);
         })();
       }
-
       if (playP && typeof playP.then === 'function') {
-        playP.then(function () {
-          waitAudible(3500);
-        }).catch(function () {
-          startMusicInGesture().then(function (ok) { go(ok); });
-        });
-      } else {
-        waitAudible(2000);
-      }
+        playP.then(function () { waitAudible(3500); })
+          .catch(function () { startMusicInGesture().then(go); });
+      } else waitAudible(2000);
     }
 
-    function showScene(i, animate) {
-      const s = scenes[i];
-      function applyCopy(scene) {
-        chip.textContent = scene.chip;
-        eyebrow.textContent = scene.eye || '';
-        eyebrow.style.display = scene.eye ? '' : 'none';
-        mainLine.textContent = scene.main;
-        subLine.textContent = scene.sub;
-      }
-      if (!animate) {
-        applyCopy(s);
-        gsap.set(wrap, { opacity: 1, y: 0 });
-        return;
-      }
-      locked = true;
-      gsap.timeline({
-        onComplete() { locked = false; }
-      })
-        .to(wrap, { opacity: 0, y: 10, duration: 0.22, ease: 'power2.in' })
-        .add(() => { applyCopy(s); })
-        .fromTo(wrap, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
+    function finish() {
+      endCard.classList.add('show');
+      gsap.to(hint, { opacity: 0, duration: 0.25 });
+      gsap.to(progress, { opacity: 0, duration: 0.25 });
+      gsap.to(endCard.querySelector('.inner'), { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+      try { gsap.to(music, { volume: 0.22, duration: 1.4 }); } catch (e) {}
+      try {
+        const raw = localStorage.getItem('gamze_save_v2');
+        const d = raw ? JSON.parse(raw) : {};
+        d.level13 = true;
+        if (!Array.isArray(d.achievements)) d.achievements = [];
+        if (!d.achievements.includes('yagmur_wa')) d.achievements.push('yagmur_wa');
+        localStorage.setItem('gamze_save_v2', JSON.stringify(d));
+      } catch (e) {}
     }
 
     function next() {
       if (locked || endCard.classList.contains('show')) return;
-      if (idx >= scenes.length - 1) {
-        endCard.classList.add('show');
-        gsap.fromTo('#end-card .inner', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45 });
-        try {
-          gsap.to(music, { volume: 0.25, duration: 1.2 });
-        } catch (e) {}
-        return;
-      }
+      if (idx >= scenes.length - 1) { finish(); return; }
       idx += 1;
       showScene(idx, true);
     }
 
     startBtn.addEventListener('click', startRain);
-
-    stage.addEventListener('click', (e) => {
+    stage.addEventListener('click', function (e) {
       if (e.target.closest('.hud-btn') || e.target.closest('#end-card a')) return;
       next();
     });
-    stage.addEventListener('touchend', (e) => {
+    stage.addEventListener('touchend', function (e) {
       if (e.target.closest('.hud-btn') || e.target.closest('#end-card a')) return;
       e.preventDefault();
       next();
     }, { passive: false });
-
+    document.getElementById('menu-link').addEventListener('click', function () {
+      rainRunning = false;
+      stopMusic();
+    });
     window.addEventListener('resize', sizeCanvas);
 
-    // Sayfa açılır açılmaz buffer; ilk dokunuşta ses kilidini gevşet (Yol ile aynı)
     try { music.load(); } catch (e) {}
     ['pointerdown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, function () {
         try {
           const p = music.play();
           if (p && p.then) {
-            p.then(function () {
-              music.pause();
-              music.currentTime = 0;
-            }).catch(function () {});
+            p.then(function () { music.pause(); music.currentTime = 0; }).catch(function () {});
           }
         } catch (err) {}
       }, { once: true, passive: true });

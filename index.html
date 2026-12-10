@@ -1320,7 +1320,7 @@
         }
 
         const WhatsNewManager = {
-            key: 'gamze_whatsnew_v17',
+            key: 'gamze_whatsnew_v18',
             shouldShow() { return !localStorage.getItem(this.key); },
             markSeen() { localStorage.setItem(this.key, new Date().toISOString()); },
             show() { document.getElementById('whats-new-overlay').classList.add('open'); },
