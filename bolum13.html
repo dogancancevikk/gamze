@@ -302,7 +302,7 @@
     <div class="card">
       <div class="eyebrow">Bölüm 13</div>
       <h1>Yağmur</h1>
-      <p>Oyun yok. Sadece birkaç sahne.<br>Yağmur. Ağır sırt. Yolda bir nefes.</p>
+      <p>Oyun yok.<br>Sadece birkaç sahne.</p>
       <button id="start-btn" type="button">BAŞLA</button>
       <a class="menu-link" href="index.html">Menü</a>
       <div id="boot-loader" aria-live="polite">Ses bağlanıyor<span class="bar"><span></span></span></div>
@@ -335,8 +335,8 @@
 
     <div id="end-card">
       <div class="inner">
-        <h2>Nefes.</h2>
-        <p>Bugün zor.<br>Yine de bir sahne daha kalmış.</p>
+        <h2>Yağmur</h2>
+        <p>Bu kadar.<br>Menüye dönebilirsin.</p>
         <a href="index.html">Ana menü</a>
       </div>
     </div>
@@ -347,39 +347,39 @@
     const scenes = [
       {
         chip: '01 / 06',
-        eye: 'Cam',
-        main: 'Yağmur camda çizgi çizgi.',
-        sub: 'Şehir sesi uzak. Sadece damlalar.'
+        eye: '',
+        main: 'Dışarıda yağmur yağıyor.',
+        sub: 'Cam buğulanmış, şehir sessiz.'
       },
       {
         chip: '02 / 06',
-        eye: 'Sırt',
-        main: 'Omuzlarda bir ağırlık var.',
-        sub: 'İsim koymuyorum. Sadece hissediyorum.'
+        eye: '',
+        main: 'İçim ağır bugün.',
+        sub: 'Anlatacak bir şey yok, öyle işte.'
       },
       {
         chip: '03 / 06',
-        eye: 'Yol',
-        main: 'Farlar ıslak asfaltta uzuyor.',
-        sub: 'Direksiyonda eller. Nefes kısa.'
+        eye: '',
+        main: 'Yoldayım.',
+        sub: 'Farlar ıslak asfaltta uzuyor.'
       },
       {
         chip: '04 / 06',
-        eye: 'Nefes',
-        main: 'Bir nefes al.',
-        sub: 'Sonra bir tane daha. Bu kadar.'
+        eye: '',
+        main: 'Biraz durup nefes alıyorum.',
+        sub: 'Acelem yok.'
       },
       {
         chip: '05 / 06',
-        eye: 'Bugün',
-        main: 'Bugün zor.',
-        sub: 'Bunu söylemek de bir nefes.'
+        eye: '',
+        main: 'Bugün gerçekten zor geçti.',
+        sub: 'Bunu söylemek bile yetiyor.'
       },
       {
         chip: '06 / 06',
-        eye: 'Sessiz',
-        main: 'Yarın da olur.',
-        sub: 'Şimdilik yağmur yeter.'
+        eye: '',
+        main: 'Yine de idare ediyorum.',
+        sub: 'Yarın başka bir gün.'
       }
     ];
 
@@ -540,11 +540,15 @@
 
     function showScene(i, animate) {
       const s = scenes[i];
-      chip.textContent = s.chip;
-      eyebrow.textContent = s.eye;
-      mainLine.textContent = s.main;
-      subLine.textContent = s.sub;
+      function applyCopy(scene) {
+        chip.textContent = scene.chip;
+        eyebrow.textContent = scene.eye || '';
+        eyebrow.style.display = scene.eye ? '' : 'none';
+        mainLine.textContent = scene.main;
+        subLine.textContent = scene.sub;
+      }
       if (!animate) {
+        applyCopy(s);
         gsap.set(wrap, { opacity: 1, y: 0 });
         return;
       }
@@ -553,12 +557,7 @@
         onComplete() { locked = false; }
       })
         .to(wrap, { opacity: 0, y: 10, duration: 0.22, ease: 'power2.in' })
-        .add(() => {
-          eyebrow.textContent = s.eye;
-          mainLine.textContent = s.main;
-          subLine.textContent = s.sub;
-          chip.textContent = s.chip;
-        })
+        .add(() => { applyCopy(s); })
         .fromTo(wrap, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
     }
 
