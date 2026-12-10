@@ -190,6 +190,30 @@
       0%, 100% { opacity: 0.28; transform: translateX(-50%) scaleX(0.9); }
       50% { opacity: 0.75; transform: translateX(-50%) scaleX(1.08); }
     }
+    .puddle {
+      position: absolute; z-index: 3; pointer-events: none;
+      left: 50%; bottom: 6%;
+      transform: translateX(-50%);
+      width: min(70vw, 440px); height: clamp(48px, 12vh, 90px);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(140,180,230,0.18), transparent 68%),
+        linear-gradient(180deg, rgba(80,110,150,0.12), transparent);
+      filter: blur(1px);
+      box-shadow: inset 0 0 40px rgba(120,160,210,0.12);
+      opacity: 0.55;
+      animation: puddleBreath 4.5s ease-in-out infinite;
+    }
+    @keyframes puddleBreath {
+      0%, 100% { opacity: 0.35; transform: translateX(-50%) scaleX(0.96); }
+      50% { opacity: 0.7; transform: translateX(-50%) scaleX(1.04); }
+    }
+    .storm-veil {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background: linear-gradient(180deg, rgba(20,40,70,0.15), transparent 40%, rgba(10,20,35,0.25));
+      opacity: 0; transition: opacity 1.1s ease;
+    }
+    .storm-veil.on { opacity: 1; }
 
     .grain {
       position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0.08;
@@ -326,18 +350,45 @@
       background: #0b0f14;
       border: 2px solid rgba(255,255,255,0.12);
       border-radius: 28px;
-      padding: 10px 8px 14px;
+      padding: 8px 8px 14px;
       box-shadow:
         0 40px 90px rgba(0,0,0,0.65),
         0 0 0 1px rgba(37,211,102,0.1),
         0 0 70px rgba(37,211,102,0.1),
         inset 0 0 0 1px rgba(255,255,255,0.04);
       position: relative;
+      overflow: hidden;
     }
+    .phone-screen-glow {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(37,211,102,0.12), transparent 55%);
+      opacity: 0.6;
+      animation: screenBreath 3s ease-in-out infinite;
+    }
+    @keyframes screenBreath {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.75; }
+    }
+    .phone-status {
+      position: relative; z-index: 2;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 14px 2px; font-size: 10px; font-weight: 700;
+      color: rgba(233,237,239,0.7); letter-spacing: 0.04em;
+    }
+    .phone-status .sig {
+      display: inline-flex; gap: 2px; align-items: flex-end; height: 10px;
+    }
+    .phone-status .sig i {
+      width: 3px; background: rgba(233,237,239,0.7); border-radius: 1px;
+    }
+    .phone-status .sig i:nth-child(1) { height: 3px; }
+    .phone-status .sig i:nth-child(2) { height: 5px; }
+    .phone-status .sig i:nth-child(3) { height: 7px; }
+    .phone-status .sig i:nth-child(4) { height: 10px; }
     .phone-notch {
-      width: 38%; height: 18px; margin: 0 auto 10px;
+      width: 38%; height: 18px; margin: 2px auto 8px;
       background: #05070c; border-radius: 0 0 12px 12px;
-      position: relative;
+      position: relative; z-index: 2;
     }
     .phone-notch::after {
       content: ""; position: absolute; left: 50%; top: 6px;
@@ -385,9 +436,15 @@
       opacity: 0; transform: translateY(10px) scale(0.96);
       text-align: left; position: relative; z-index: 1;
     }
+    .wa-bubble .meta {
+      display: flex; justify-content: flex-end; align-items: center; gap: 5px;
+      margin-top: 6px;
+    }
     .wa-bubble .time {
-      display: block; text-align: right; margin-top: 6px;
       font-size: 10px; font-weight: 500; color: rgba(233,237,239,0.45);
+    }
+    .wa-bubble .ticks {
+      font-size: 11px; color: #53bdeb; letter-spacing: -1px; line-height: 1;
     }
     .wa-typing {
       display: none; align-items: center; gap: 5px;
@@ -494,7 +551,7 @@
     </div>
   </div>
 
-  <audio id="bgm" src="yagmur-music.mp3?v=midnight5" preload="auto" playsinline loop></audio>
+  <audio id="bgm" src="yagmur-music.mp3?v=midnight6" preload="auto" playsinline loop></audio>
 
   <div id="stage">
     <div class="wash" id="wash"></div>
@@ -505,7 +562,9 @@
     <canvas id="rain"></canvas>
     <canvas id="splash"></canvas>
     <div class="mist"></div>
+    <div class="puddle"></div>
     <div class="road-glow"></div>
+    <div class="storm-veil" id="storm-veil"></div>
     <div class="grain"></div>
     <div class="vignette" id="vignette"></div>
     <canvas id="glass"></canvas>
@@ -541,6 +600,11 @@
 
       <div class="phone-wrap" id="phone-wrap">
         <div class="phone" id="phone">
+          <div class="phone-screen-glow"></div>
+          <div class="phone-status">
+            <span>22:54</span>
+            <span class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
           <div class="phone-notch"></div>
           <div class="wa-head">
             <div class="wa-icon" aria-hidden="true">
@@ -548,15 +612,15 @@
             </div>
             <div class="wa-head-meta">
               <strong>Gamze</strong>
-              <span>WhatsApp</span>
+              <span>çevrimiçi</span>
             </div>
           </div>
           <div class="wa-body" id="wa-body">
             <div class="wa-typing" id="wa-typing" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="wa-bubble" data-bubble>Seni aldatmadım<span class="time">22:54</span></div>
-            <div class="wa-bubble" data-bubble>İhanet etmedim<span class="time">22:54</span></div>
-            <div class="wa-bubble" data-bubble>Ayrıydık<span class="time">22:55</span></div>
-            <div class="wa-bubble" data-bubble>Bitirdik<span class="time">22:55</span></div>
+            <div class="wa-bubble" data-bubble>Seni aldatmadım<span class="meta"><span class="time">22:54</span><span class="ticks">✓✓</span></span></div>
+            <div class="wa-bubble" data-bubble>İhanet etmedim<span class="meta"><span class="time">22:54</span><span class="ticks">✓✓</span></span></div>
+            <div class="wa-bubble" data-bubble>Ayrıydık<span class="meta"><span class="time">22:55</span><span class="ticks">✓✓</span></span></div>
+            <div class="wa-bubble" data-bubble>Bitirdik<span class="meta"><span class="time">22:55</span><span class="ticks">✓✓</span></span></div>
           </div>
         </div>
       </div>
@@ -576,15 +640,16 @@
 
   <script>
     const scenes = [
-      { chip: '01 / 09', kind: 'title', rain: 0.85 },
-      { chip: '02 / 09', kind: 'text', main: 'Dışarıda yağmur yağıyor.', sub: 'Cam ıslak. Şehir sessiz.', rain: 1 },
-      { chip: '03 / 09', kind: 'text', main: 'Bugün içim ağır.', sub: 'Uzun uzun anlatacak bir şey yok.', rain: 1.2, deep: true },
-      { chip: '04 / 09', kind: 'text', main: 'Telefonda bir bildirim.', sub: 'Aynen o haliyle.', rain: 1.35, deep: true },
-      { chip: '05 / 09', kind: 'notify', rain: 1.5, deep: true, flash: true },
-      { chip: '06 / 09', kind: 'phone', rain: 1.9, peak: true, flash: true },
-      { chip: '07 / 09', kind: 'text', main: 'Bu cümle orada duruyor.', sub: 'Üstüne bir şey eklemiyorum.', rain: 1.4, deep: true },
-      { chip: '08 / 09', kind: 'silence', rain: 1.15 },
-      { chip: '09 / 09', kind: 'text', main: 'Yağmur devam ediyor.', sub: 'Bu kadar.', rain: 1 }
+      { chip: '01 / 10', kind: 'title', rain: 0.8 },
+      { chip: '02 / 10', kind: 'silence', rain: 1.05, thunder: true },
+      { chip: '03 / 10', kind: 'text', main: 'Bugün içim ağır.', rain: 1.2, deep: true },
+      { chip: '04 / 10', kind: 'silence', rain: 1.35, deep: true },
+      { chip: '05 / 10', kind: 'notify', rain: 1.55, deep: true, flash: true },
+      { chip: '06 / 10', kind: 'phone', rain: 2.05, peak: true, flash: true },
+      { chip: '07 / 10', kind: 'silence', rain: 1.7, peak: true },
+      { chip: '08 / 10', kind: 'text', main: 'Bu cümle orada duruyor.', rain: 1.35, deep: true },
+      { chip: '09 / 10', kind: 'silence', rain: 1.1 },
+      { chip: '10 / 10', kind: 'text', main: 'Yağmur devam ediyor.', rain: 0.95 }
     ];
 
     const boot = document.getElementById('boot');
@@ -601,6 +666,7 @@
     const wash = document.getElementById('wash');
     const vignette = document.getElementById('vignette');
     const flash = document.getElementById('flash');
+    const stormVeil = document.getElementById('storm-veil');
     const progress = document.getElementById('progress');
     const progressFill = document.getElementById('progress-fill');
     const phoneWrap = document.getElementById('phone-wrap');
@@ -610,6 +676,7 @@
     const notify = document.getElementById('notify');
     const city = document.getElementById('city');
     const music = document.getElementById('bgm');
+    let ambientTimer = null;
     const canvas = document.getElementById('rain');
     const splash = document.getElementById('splash');
     const glass = document.getElementById('glass');
@@ -786,11 +853,12 @@
 
     function setAtmosphere(scene) {
       rainMult = scene.rain || 1;
-      wind = scene.peak ? 1.35 : scene.deep ? 0.85 : 0.45;
+      wind = scene.peak ? 1.55 : scene.deep ? 0.95 : 0.45;
       wash.classList.toggle('deep', !!scene.deep && !scene.peak);
       wash.classList.toggle('peak', !!scene.peak);
       vignette.classList.toggle('peak', !!scene.peak);
-      if (scene.flash) doFlash();
+      stormVeil.classList.toggle('on', !!(scene.deep || scene.peak));
+      if (scene.flash || scene.thunder) doFlash();
       gsap.to(progressFill, {
         width: (((idx + 1) / scenes.length) * 100) + '%',
         duration: 0.55, ease: 'power2.out'
@@ -798,11 +866,36 @@
       if (camTween) camTween.kill();
       gsap.set('#dialogue', { xPercent: -50, yPercent: -50 });
       camTween = gsap.to('#dialogue', {
-        x: (Math.random() * 16 - 8),
-        y: (Math.random() * 10 - 5),
+        x: (Math.random() * 18 - 9),
+        y: (Math.random() * 12 - 6),
         duration: 5.2,
         ease: 'sine.inOut'
       });
+      // Hafif müzik nabzı: peak sahnelerde biraz daha yüksek
+      try {
+        gsap.to(music, {
+          volume: scene.peak ? 0.92 : scene.deep ? 0.8 : 0.72,
+          duration: 0.8
+        });
+      } catch (e) {}
+    }
+
+    function startAmbientThunder() {
+      if (ambientTimer) clearInterval(ambientTimer);
+      ambientTimer = setInterval(function () {
+        if (!rainRunning || endCard.classList.contains('show')) return;
+        if (Math.random() > 0.42) return;
+        const soft = Math.random() > 0.55;
+        gsap.fromTo(flash, { opacity: soft ? 0.18 : 0.4 }, {
+          opacity: 0, duration: soft ? 0.7 : 0.45, ease: 'power2.out'
+        });
+        if (!soft) {
+          gsap.fromTo(stage, { x: 0 }, {
+            x: 4, duration: 0.04, yoyo: true, repeat: 3, ease: 'none',
+            onComplete: function () { gsap.set(stage, { x: 0 }); }
+          });
+        }
+      }, 5200);
     }
 
     function buildWords(text) {
@@ -896,13 +989,35 @@
     }
 
     function showSilence(animate) {
-      hideAllOverlays();
+      const fromPhone = idx > 0 && scenes[idx - 1] && scenes[idx - 1].kind === 'phone';
       wrap.style.display = 'none';
-      if (!animate) { locked = false; return; }
+      titleCard.style.display = 'none';
+      gsap.set(titleCard, { opacity: 0 });
+      gsap.to(notify, { opacity: 0, y: -80, duration: 0.25, overwrite: true });
+
       locked = true;
       if (sceneTween) sceneTween.kill();
+
+      if (fromPhone && phoneWrap.classList.contains('show')) {
+        sceneTween = gsap.timeline({
+          onComplete: function () {
+            phoneWrap.classList.remove('show');
+            locked = false;
+          }
+        })
+          .to(phoneWrap, {
+            opacity: 0, filter: 'blur(14px)', scale: 0.9, y: 24,
+            duration: 0.95, ease: 'power2.in'
+          })
+          .add(function () { if (Math.random() > 0.35) doFlash(); }, '-=0.2');
+        return;
+      }
+
+      hideAllOverlays();
+      if (!animate) { locked = false; return; }
       sceneTween = gsap.timeline({ onComplete: function () { locked = false; } })
-        .to({}, { duration: 0.35 });
+        .to({}, { duration: 0.4 })
+        .add(function () { if (Math.random() > 0.45) doFlash(); });
     }
 
     function showText(scene, animate) {
@@ -959,6 +1074,7 @@
           sizeCanvas();
           rainRunning = true;
           drawRain();
+          startAmbientThunder();
           gsap.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' });
           gsap.to(progress, { opacity: 1, duration: 0.6, delay: 0.35 });
           gsap.to(hint, { opacity: 1, duration: 0.8, delay: 1.2 });
@@ -1032,7 +1148,9 @@
       next();
     }, { passive: false });
     document.getElementById('menu-link').addEventListener('click', function () {
-      rainRunning = false; stopMusic();
+      rainRunning = false;
+      if (ambientTimer) clearInterval(ambientTimer);
+      stopMusic();
     });
     window.addEventListener('resize', sizeCanvas);
 
