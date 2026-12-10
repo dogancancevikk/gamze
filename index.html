@@ -689,6 +689,11 @@
             background: rgba(255,183,77,0.12) !important;
         }
         .chapter-card.chapter-road.unlocked:hover { background: rgba(255,183,77,0.28) !important; }
+        .chapter-card.chapter-rain {
+            border-color: #8ec5ff !important;
+            background: rgba(142,197,255,0.12) !important;
+        }
+        .chapter-card.chapter-rain.unlocked:hover { background: rgba(142,197,255,0.28) !important; }
         #level11-screen { display: none; z-index: 30; }
         #level11-screen h1 {
             background: linear-gradient(90deg, #26a69a, #80cbc4, #fff59d);
@@ -894,12 +899,12 @@
             <h2>✨ YENİ BÖLÜM VAR ✨</h2>
             <p class="whats-new-sub">Ana menüde seni bekliyor</p>
             <div class="whats-new-item">
-                <span class="whats-new-icon">🛣️</span>
-                <div><strong>Bölüm 12: Yol</strong>Gece. Audim. Ses 48’den. Oyun yok — sadece izle. Telefondan da girebilirsin.</div>
+                <span class="whats-new-icon">🌧️</span>
+                <div><strong>Bölüm 13: Yağmur</strong>Ağır sırt. Yolda nefes. Bugün zor — oyun yok, sadece birkaç sahne.</div>
             </div>
             <div class="whats-new-item">
-                <span class="whats-new-icon">💭</span>
-                <div><strong>Kafamdaki baloncuklar</strong>Keskin cümleler yolda dönüyor.</div>
+                <span class="whats-new-icon">🛣️</span>
+                <div><strong>Bölüm 12: Yol</strong>Gece. Audim. Baloncuklar. Hâlâ orada.</div>
             </div>
             <button id="whats-new-close">HADİ BAKALIM ♥</button>
         </div>
@@ -937,8 +942,8 @@
         <div class="menu-scroll-wrap">
         <div class="menu-welcome-banner">
             <div class="menu-welcome-name">HOŞ GELDİN GAMZE ♥</div>
-            <div class="menu-welcome-sub">Bugün senin için yeni bir bölüm var:<br>Yol — gece, audim, baloncuklar 🛣️</div>
-            <span class="menu-date-badge">30 KASIM 2026 — GÜNCELLEME</span>
+            <div class="menu-welcome-sub">Bugün senin için yeni bir bölüm var:<br>Yağmur — ağır sırt, yolda nefes 🌧️</div>
+            <span class="menu-date-badge">10 ARALIK 2026 — GÜNCELLEME</span>
         </div>
         <div class="menu-header">
             <div class="menu-portrait"><img src="gamze_16bit.png" alt="Gamze"></div>
@@ -968,7 +973,8 @@
             <div class="chapter-card unlocked" data-level="9"><span class="ch-num">BÖLÜM 9 ✨</span>Yıldızların Arasında</div>
             <div class="chapter-card unlocked chapter-rhythm" data-level="10"><span class="ch-num">BÖLÜM 10 💓</span>Kalp Atışı</div>
             <div class="chapter-card unlocked chapter-cats" data-level="11"><span class="ch-num">BÖLÜM 11 🐱</span>Joe & Medusa</div>
-            <div class="chapter-card unlocked chapter-new chapter-road" data-level="12"><span class="ch-new-badge">YENİ!</span><span class="ch-num">BÖLÜM 12 🛣️</span>Yol</div>
+            <div class="chapter-card unlocked chapter-road" data-level="12"><span class="ch-num">BÖLÜM 12 🛣️</span>Yol</div>
+            <div class="chapter-card unlocked chapter-new chapter-rain" data-level="13"><span class="ch-new-badge">YENİ!</span><span class="ch-num">BÖLÜM 13 🌧️</span>Yağmur</div>
             <div class="chapter-card locked" data-level="7"><span class="ch-num">ÖZEL</span>Milyoner Quiz</div>
         </div>
 
@@ -988,6 +994,7 @@
             <button id="test-level10-btn" class="test-btn" style="border-color:#ff4081; color:#ff4081;">BÖLÜM 10 (KALP ATIŞI)</button>
             <button id="test-level11-btn" class="test-btn" style="border-color:#80cbc4; color:#80cbc4;">BÖLÜM 11 (JOE & MEDUSA)</button>
             <button id="test-level12-btn" class="test-btn" style="border-color:#ffb74d; color:#ffb74d;">BÖLÜM 12 (YOL)</button>
+            <button id="test-level13-btn" class="test-btn" style="border-color:#8ec5ff; color:#8ec5ff;">BÖLÜM 13 (YAĞMUR)</button>
             <button id="test-midnight-btn" class="test-btn" style="border-color:#ffcc80; color:#ffcc80;">GECE 00:00 SİMÜLASYONU</button>
         </div>
         </div>
@@ -1313,7 +1320,7 @@
         }
 
         const WhatsNewManager = {
-            key: 'gamze_whatsnew_v15',
+            key: 'gamze_whatsnew_v16',
             shouldShow() { return !localStorage.getItem(this.key); },
             markSeen() { localStorage.setItem(this.key, new Date().toISOString()); },
             show() { document.getElementById('whats-new-overlay').classList.add('open'); },
@@ -1494,6 +1501,7 @@
             else if (level === 10) startDialog(level10StartScenarios, startLevel10);
             else if (level === 11) startDialog(level11StartScenarios, startLevel11);
             else if (level === 12) window.location.href = 'bolum12.html';
+            else if (level === 13) window.location.href = 'bolum13.html';
         }
 
         // --- INIT ---
@@ -3582,6 +3590,10 @@
 
         document.getElementById('test-level12-btn').addEventListener('click', function() {
             window.location.href = 'bolum12.html';
+        });
+
+        document.getElementById('test-level13-btn').addEventListener('click', function() {
+            window.location.href = 'bolum13.html';
         });
 
         document.querySelectorAll('.lvl8-choice-btn').forEach(btn => {

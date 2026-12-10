@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Bölüm 13 — Yağmur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #06080f;
+      --ink: #f0ebe3;
+      --muted: #9aa3b5;
+      --rain: #8ec5ff;
+      --line: rgba(255,255,255,0.1);
+      --glass: rgba(8,10,16,0.55);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Manrope, system-ui, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #boot {
+      position: fixed; inset: 0; z-index: 80;
+      display: grid; place-items: center;
+      padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(60,90,140,0.28), transparent 58%),
+        linear-gradient(180deg, #0b1018, #06080f 72%);
+    }
+    #boot .card {
+      width: min(460px, 100%);
+      text-align: center;
+      padding: clamp(32px, 6vw, 48px) clamp(20px, 4vw, 32px);
+      border-radius: 4px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.45);
+    }
+    #boot .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(142,197,255,0.9);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    #boot h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(3rem, 11vw, 4.4rem);
+      letter-spacing: 0.02em;
+      line-height: 0.92;
+      margin-bottom: 16px;
+    }
+    #boot p {
+      color: var(--muted);
+      font-size: clamp(14px, 3.4vw, 16px);
+      line-height: 1.7;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    #start-btn {
+      appearance: none; border: 1px solid rgba(255,255,255,0.28);
+      background: transparent; color: var(--ink);
+      min-height: 54px; min-width: min(100%, 260px);
+      padding: 0 28px; cursor: pointer;
+      font-family: Manrope, sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      transition: background .25s ease, border-color .25s ease, transform .2s ease;
+    }
+    #start-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.5);
+      transform: translateY(-1px);
+    }
+    #boot .menu-link {
+      display: inline-flex;
+      margin-top: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.22);
+      min-height: 48px;
+      padding: 0 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    #audio-warn {
+      display: none; margin-top: 14px; color: #ff8a80; font-size: 13px; line-height: 1.45;
+    }
+    #audio-warn.show { display: block; }
+    #boot-loader {
+      display: none;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    #boot-loader.show { display: block; }
+    #boot-loader .bar {
+      margin: 12px auto 0;
+      width: min(100%, 220px);
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    #boot-loader .bar > span {
+      display: block;
+      height: 100%;
+      width: 40%;
+      background: rgba(142,197,255,0.85);
+      animation: loadSlide 0.9s ease-in-out infinite;
+    }
+    @keyframes loadSlide {
+      from { transform: translateX(-120%); }
+      to { transform: translateX(280%); }
+    }
+    #boot.loading #start-btn,
+    #boot.loading .menu-link { opacity: 0.35; pointer-events: none; }
+    #start-btn:disabled { cursor: wait; }
+
+    #stage {
+      position: fixed; inset: 0; opacity: 0; pointer-events: none;
+    }
+    #stage.on { opacity: 1; pointer-events: auto; }
+
+    #rain {
+      position: absolute; inset: 0; z-index: 2;
+      width: 100%; height: 100%;
+      display: block;
+    }
+    .wash {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 110%, rgba(30,50,80,0.55), transparent 55%),
+        linear-gradient(180deg, #0a0e16 0%, #070a12 45%, #05070c 100%);
+    }
+    .road-glow {
+      position: absolute; z-index: 3;
+      left: 50%; bottom: 18%;
+      transform: translateX(-50%);
+      width: min(70vw, 420px);
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(142,197,255,0.35), transparent);
+      box-shadow: 0 0 40px rgba(100,150,220,0.25);
+      opacity: 0.5;
+    }
+    .grain {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .hud {
+      position: absolute; z-index: 30;
+      top: calc(14px + var(--safe-t));
+      left: calc(14px + var(--safe-l));
+      right: calc(14px + var(--safe-r));
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hud-btn, .hud-chip {
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      color: #d5dae6;
+      min-height: 42px;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .hud-btn { cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .hud-chip { display: inline-flex; align-items: center; gap: 8px; }
+    .hud-chip .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--rain);
+      box-shadow: 0 0 10px rgba(142,197,255,0.7);
+      animation: blinkDot 1.4s infinite;
+    }
+    @keyframes blinkDot { 50% { opacity: 0.25; } }
+
+    #dialogue {
+      position: absolute; z-index: 20;
+      left: 50%; top: 46%;
+      transform: translate(-50%, -50%);
+      width: min(680px, calc(100% - 36px));
+      pointer-events: none;
+    }
+    .line-wrap {
+      opacity: 0;
+      will-change: transform, opacity;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .eyebrow-scene {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(142,197,255,0.75);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .main-line {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.45rem, 5.2vw, 2.15rem);
+      line-height: 1.35;
+      color: var(--ink);
+      text-shadow: 0 2px 28px rgba(0,0,0,0.75);
+    }
+    .sub-line {
+      margin-top: 16px;
+      font-family: Manrope, sans-serif;
+      font-weight: 500;
+      font-size: clamp(0.95rem, 3.2vw, 1.1rem);
+      line-height: 1.55;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .tap-hint {
+      position: absolute; z-index: 25;
+      left: 50%; bottom: calc(28px + var(--safe-b));
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #end-card {
+      position: absolute; inset: 0; z-index: 40;
+      display: none; place-items: center;
+      padding: calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));
+      background: rgba(4,6,10,0.72);
+      backdrop-filter: blur(8px);
+    }
+    #end-card.show { display: grid; }
+    #end-card .inner {
+      width: min(420px, 100%);
+      text-align: center;
+      padding: 36px 24px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+    #end-card h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    #end-card p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    #end-card a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 1px solid rgba(255,255,255,0.28);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="boot">
+    <div class="card">
+      <div class="eyebrow">Bölüm 13</div>
+      <h1>Yağmur</h1>
+      <p>Oyun yok. Sadece birkaç sahne.<br>Yağmur. Ağır sırt. Yolda bir nefes.</p>
+      <button id="start-btn" type="button">BAŞLA</button>
+      <a class="menu-link" href="index.html">Menü</a>
+      <div id="boot-loader" aria-live="polite">Ses bağlanıyor<span class="bar"><span></span></span></div>
+      <p id="audio-warn">Ses açılamadı. Bir kez daha dene.</p>
+    </div>
+  </div>
+
+  <audio id="bgm" src="yagmur-music.mp3?v=midnight1" preload="auto" playsinline loop></audio>
+
+  <div id="stage">
+    <div class="wash"></div>
+    <canvas id="rain"></canvas>
+    <div class="road-glow"></div>
+    <div class="grain"></div>
+
+    <div class="hud">
+      <a class="hud-btn" href="index.html">Menü</a>
+      <div class="hud-chip"><span class="dot"></span><span id="scene-chip">01 / 06</span></div>
+    </div>
+
+    <div id="dialogue">
+      <div class="line-wrap" id="line-wrap">
+        <div class="eyebrow-scene" id="eyebrow"></div>
+        <div class="main-line" id="main-line"></div>
+        <div class="sub-line" id="sub-line"></div>
+      </div>
+    </div>
+
+    <div class="tap-hint" id="tap-hint">dokun · devam</div>
+
+    <div id="end-card">
+      <div class="inner">
+        <h2>Nefes.</h2>
+        <p>Bugün zor.<br>Yine de bir sahne daha kalmış.</p>
+        <a href="index.html">Ana menü</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // yagmur-music.mp3 = rap/beats “Midnight in Istanbul” — gece / şehir / ağır nefes
+    const scenes = [
+      {
+        chip: '01 / 06',
+        eye: 'Cam',
+        main: 'Yağmur camda çizgi çizgi.',
+        sub: 'Şehir sesi uzak. Sadece damlalar.'
+      },
+      {
+        chip: '02 / 06',
+        eye: 'Sırt',
+        main: 'Omuzlarda bir ağırlık var.',
+        sub: 'İsim koymuyorum. Sadece hissediyorum.'
+      },
+      {
+        chip: '03 / 06',
+        eye: 'Yol',
+        main: 'Farlar ıslak asfaltta uzuyor.',
+        sub: 'Direksiyonda eller. Nefes kısa.'
+      },
+      {
+        chip: '04 / 06',
+        eye: 'Nefes',
+        main: 'Bir nefes al.',
+        sub: 'Sonra bir tane daha. Bu kadar.'
+      },
+      {
+        chip: '05 / 06',
+        eye: 'Bugün',
+        main: 'Bugün zor.',
+        sub: 'Bunu söylemek de bir nefes.'
+      },
+      {
+        chip: '06 / 06',
+        eye: 'Sessiz',
+        main: 'Yarın da olur.',
+        sub: 'Şimdilik yağmur yeter.'
+      }
+    ];
+
+    const boot = document.getElementById('boot');
+    const stage = document.getElementById('stage');
+    const startBtn = document.getElementById('start-btn');
+    const bootLoader = document.getElementById('boot-loader');
+    const audioWarn = document.getElementById('audio-warn');
+    const wrap = document.getElementById('line-wrap');
+    const eyebrow = document.getElementById('eyebrow');
+    const mainLine = document.getElementById('main-line');
+    const subLine = document.getElementById('sub-line');
+    const chip = document.getElementById('scene-chip');
+    const hint = document.getElementById('tap-hint');
+    const endCard = document.getElementById('end-card');
+    const music = document.getElementById('bgm');
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+
+    let idx = 0;
+    let locked = false;
+    let starting = false;
+    let rainRunning = false;
+    let drops = [];
+
+    function setLoading(on) {
+      boot.classList.toggle('loading', !!on);
+      bootLoader.classList.toggle('show', !!on);
+      startBtn.disabled = !!on;
+    }
+
+    function stopMusic() {
+      try {
+        music.pause();
+        music.currentTime = 0;
+      } catch (e) {}
+    }
+
+    function startMusicInGesture() {
+      return new Promise(function (resolve) {
+        try {
+          music.pause();
+          music.currentTime = 0;
+          music.volume = 0.85;
+          music.muted = false;
+        } catch (e) {}
+        const p = music.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { resolve(true); }).catch(function () {
+            try {
+              music.muted = false;
+              music.play().then(function () { resolve(true); }).catch(function () { resolve(false); });
+            } catch (err) { resolve(false); }
+          });
+        } else {
+          resolve(!music.paused);
+        }
+      });
+    }
+
+    function sizeCanvas() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      const n = Math.floor((window.innerWidth * window.innerHeight) / 9000);
+      drops = Array.from({ length: Math.max(40, Math.min(120, n)) }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        len: 10 + Math.random() * 18,
+        speed: 4 + Math.random() * 7,
+        alpha: 0.15 + Math.random() * 0.35
+      }));
+    }
+
+    function drawRain() {
+      if (!rainRunning) return;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.strokeStyle = 'rgba(180,210,255,0.55)';
+      ctx.lineWidth = 1.2;
+      for (const d of drops) {
+        ctx.globalAlpha = d.alpha;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 1.2, d.y + d.len);
+        ctx.stroke();
+        d.y += d.speed;
+        d.x -= 0.35;
+        if (d.y > window.innerHeight + 20) {
+          d.y = -20;
+          d.x = Math.random() * window.innerWidth;
+        }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawRain);
+    }
+
+    function openStage() {
+      boot.style.display = 'none';
+      boot.style.visibility = 'hidden';
+      boot.style.pointerEvents = 'none';
+      stage.classList.add('on');
+      sizeCanvas();
+      rainRunning = true;
+      drawRain();
+      showScene(0, false);
+      gsap.fromTo(wrap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6 });
+      gsap.to(hint, { opacity: 1, duration: 0.8, delay: 0.8 });
+    }
+
+    function startRain() {
+      if (starting || stage.classList.contains('on')) return;
+      audioWarn.classList.remove('show');
+      starting = true;
+      setLoading(true);
+
+      try {
+        music.pause();
+        music.currentTime = 0;
+        music.muted = false;
+        music.volume = 0.85;
+      } catch (e) {}
+
+      const playP = music.play();
+
+      function go(ok) {
+        setLoading(false);
+        starting = false;
+        if (!ok) {
+          audioWarn.classList.add('show');
+          return;
+        }
+        openStage();
+      }
+
+      function waitAudible(timeoutMs) {
+        const t0 = Date.now();
+        (function tick() {
+          if (!music.paused && (music.currentTime > 0.02 || music.readyState >= 3)) {
+            return go(true);
+          }
+          if (Date.now() - t0 > timeoutMs) return go(!music.paused);
+          setTimeout(tick, 40);
+        })();
+      }
+
+      if (playP && typeof playP.then === 'function') {
+        playP.then(function () {
+          waitAudible(3500);
+        }).catch(function () {
+          startMusicInGesture().then(function (ok) { go(ok); });
+        });
+      } else {
+        waitAudible(2000);
+      }
+    }
+
+    function showScene(i, animate) {
+      const s = scenes[i];
+      chip.textContent = s.chip;
+      eyebrow.textContent = s.eye;
+      mainLine.textContent = s.main;
+      subLine.textContent = s.sub;
+      if (!animate) {
+        gsap.set(wrap, { opacity: 1, y: 0 });
+        return;
+      }
+      locked = true;
+      gsap.timeline({
+        onComplete() { locked = false; }
+      })
+        .to(wrap, { opacity: 0, y: 10, duration: 0.22, ease: 'power2.in' })
+        .add(() => {
+          eyebrow.textContent = s.eye;
+          mainLine.textContent = s.main;
+          subLine.textContent = s.sub;
+          chip.textContent = s.chip;
+        })
+        .fromTo(wrap, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
+    }
+
+    function next() {
+      if (locked || endCard.classList.contains('show')) return;
+      if (idx >= scenes.length - 1) {
+        endCard.classList.add('show');
+        gsap.fromTo('#end-card .inner', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45 });
+        try {
+          gsap.to(music, { volume: 0.25, duration: 1.2 });
+        } catch (e) {}
+        return;
+      }
+      idx += 1;
+      showScene(idx, true);
+    }
+
+    startBtn.addEventListener('click', startRain);
+
+    stage.addEventListener('click', (e) => {
+      if (e.target.closest('.hud-btn') || e.target.closest('#end-card a')) return;
+      next();
+    });
+    stage.addEventListener('touchend', (e) => {
+      if (e.target.closest('.hud-btn') || e.target.closest('#end-card a')) return;
+      e.preventDefault();
+      next();
+    }, { passive: false });
+
+    window.addEventListener('resize', sizeCanvas);
+
+    // Sayfa açılır açılmaz buffer; ilk dokunuşta ses kilidini gevşet (Yol ile aynı)
+    try { music.load(); } catch (e) {}
+    ['pointerdown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, function () {
+        try {
+          const p = music.play();
+          if (p && p.then) {
+            p.then(function () {
+              music.pause();
+              music.currentTime = 0;
+            }).catch(function () {});
+          }
+        } catch (err) {}
+      }, { once: true, passive: true });
+    });
+  </script>
+  <script src="analytics/track.js" defer></script>
+</body>
+</html>
