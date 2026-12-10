@@ -352,10 +352,10 @@
     /* Phone chrome */
     .phone-wrap {
       display: none; width: min(340px, 100%); margin: 0 auto;
-      opacity: 0; transform: translateY(24px) scale(0.94);
-      filter: blur(8px);
+      opacity: 0; transform: translateY(18px) scale(0.97);
+      filter: none;
     }
-    .phone-wrap.show { display: block; }
+    .phone-wrap.show { display: block; filter: none; }
     .phone {
       background: #0b0f14;
       border: 2px solid rgba(255,255,255,0.12);
@@ -939,7 +939,7 @@
       titleCard.style.display = 'none';
       gsap.set(titleCard, { opacity: 0, y: 12, clearProps: 'filter' });
       gsap.set(notify, { opacity: 0, y: -120 });
-      gsap.set(phoneWrap, { opacity: 0, y: 24, scale: 0.94, clearProps: 'filter' });
+      gsap.set(phoneWrap, { opacity: 0, y: 18, scale: 0.97, filter: 'none' });
       gsap.set('#wa-body [data-bubble]', { opacity: 0, y: 10, scale: 0.96 });
       waTyping.classList.remove('show');
       gsap.set(waTyping, { opacity: 0 });
@@ -992,7 +992,7 @@
       phoneWrap.classList.add('show');
       const bubbles = phoneWrap.querySelectorAll('[data-bubble]');
       if (!animate) {
-        gsap.set(phoneWrap, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' });
+        gsap.set(phoneWrap, { opacity: 1, y: 0, scale: 1, filter: 'none' });
         gsap.set(bubbles, { opacity: 1, y: 0, scale: 1 });
         locked = false;
         return;
@@ -1000,15 +1000,20 @@
       locked = true;
       if (sceneTween) sceneTween.kill();
       gsap.set(bubbles, { opacity: 0, y: 10, scale: 0.96 });
+      gsap.set(phoneWrap, { filter: 'none' });
       waTyping.classList.add('show');
       gsap.set(waTyping, { opacity: 0 });
-      sceneTween = gsap.timeline({ onComplete: function () { locked = false; } })
+      sceneTween = gsap.timeline({
+        onComplete: function () {
+          gsap.set(phoneWrap, { opacity: 1, y: 0, scale: 1, filter: 'none' });
+          locked = false;
+        }
+      })
         .to(notify, { opacity: 0, y: -40, duration: 0.3, ease: 'power2.in' })
-        .fromTo(phoneWrap, { opacity: 0, y: 28, scale: 0.92 }, {
-          opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out',
-          onComplete: function () { gsap.set(phoneWrap, { clearProps: 'filter' }); }
+        .fromTo(phoneWrap, { opacity: 0, y: 22, scale: 0.96, filter: 'none' }, {
+          opacity: 1, y: 0, scale: 1, filter: 'none', duration: 0.55, ease: 'power3.out'
         })
-        .to(phone, { y: -4, duration: 0.08, yoyo: true, repeat: 3, ease: 'none' }, '-=0.35')
+        .to(phone, { y: -3, duration: 0.07, yoyo: true, repeat: 3, ease: 'none' }, '-=0.25')
         .to(waTyping, { opacity: 1, duration: 0.25 })
         .to(waTyping, {
           opacity: 0, duration: 0.2, delay: 0.7,
@@ -1037,8 +1042,8 @@
           }
         })
           .to(phoneWrap, {
-            opacity: 0, filter: 'blur(14px)', scale: 0.9, y: 24,
-            duration: 0.95, ease: 'power2.in'
+            opacity: 0, scale: 0.96, y: 18, filter: 'none',
+            duration: 0.7, ease: 'power2.in'
           })
           .add(function () { if (Math.random() > 0.35) doFlash(); }, '-=0.2');
         return;
