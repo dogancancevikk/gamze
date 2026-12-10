@@ -222,9 +222,21 @@
       return "Diğer";
     }
 
+    function normalizePage(p) {
+      try {
+        const u = new URL(String(p || "/"), "https://gamze.online");
+        u.searchParams.delete("v");
+        const q = u.searchParams.toString();
+        return u.pathname + (q ? "?" + q : "");
+      } catch {
+        return String(p || "/").replace(/([?&])v=\d+/g, "").replace(/[?&]$/, "") || "/";
+      }
+    }
+
     function enrich(h) {
       return {
         ...h,
+        p: normalizePage(h.p),
         d: inferDevice(h),
         os: inferOs(h),
         br: inferBrowser(h)
@@ -301,8 +313,10 @@
 
       const mean = avg(humans);
       const peak = maxN(humans);
-      const bolum = humans.filter((h) => (h.p || "").includes("bolum12"));
-      const meanB = avg(bolum);
+      const bolum12 = humans.filter((h) => (h.p || "").includes("bolum12"));
+      const bolum13 = humans.filter((h) => (h.p || "").includes("bolum13"));
+      const meanB = avg(bolum12);
+      const meanB13 = avg(bolum13);
       const deep = humans.filter((h) => Number(h.scr || 0) >= 80).length;
       const s40 = humans.filter((h) => { const v = dwellVal(h); return v != null && v >= 40; }).length;
 
@@ -317,6 +331,7 @@
         ["Ort. bakış (insan)", mean != null ? fmtDur(mean) : "—"],
         ["En uzun (insan)", peak != null ? fmtDur(peak) : "—"],
         ["Bölüm 12 ort.", meanB != null ? fmtDur(meanB) : "—"],
+        ["Bölüm 13 ort.", meanB13 != null ? fmtDur(meanB13) : "—"],
         ["Derin scroll", deep || "—"],
         ["40sn+ bakış", s40 || "—"]
       ]
@@ -375,7 +390,9 @@
         });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const j = await r.json();
-        ALL = (Array.isArray(j?.hits) ? j.hits : []).map(enrich).reverse();
+        ALL = (Array.isArray(j?.hits) ? j.hits : [])
+          .map(enrich)
+          .sort((a, b) => (Number(b.t) || 0) - (Number(a.t) || 0));
         render();
       } catch (e) {
         document.getElementById("cards").innerHTML = `<div class="card"><div class="l err">Okunamadı: ${escapeHtml(e.message || e)}</div></div>`;

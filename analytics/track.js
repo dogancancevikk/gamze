@@ -286,8 +286,20 @@
     };
   }
 
+  function pagePath() {
+    try {
+      const u = new URL(location.href);
+      // cache-bust (?v=19) sayfa istatistiğini parçalamasın
+      u.searchParams.delete("v");
+      const q = u.searchParams.toString();
+      return u.pathname + (q ? "?" + q : "");
+    } catch {
+      return (location.pathname || "/") + (location.search || "");
+    }
+  }
+
   async function track() {
-    const path = (location.pathname || "/") + (location.search || "");
+    const path = pagePath();
     if (shouldSkip(path)) return;
 
     const ua = navigator.userAgent || "";
@@ -409,7 +421,8 @@
       flushed = true;
       writeSnapshot(true);
     }
-    const updater = setInterval(() => { if (!flushed) writeSnapshot(false); }, 45000);
+    // iOS Safari pagehide sık düşürüyor; 15sn ara kayıt daha güvenli
+    const updater = setInterval(() => { if (!flushed) writeSnapshot(false); }, 15000);
 
     window.addEventListener("pagehide", flush, { once: true });
     document.addEventListener("visibilitychange", () => {
